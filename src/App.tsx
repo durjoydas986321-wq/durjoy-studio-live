@@ -14,7 +14,6 @@ import {
   ArrowLeft,
   Sparkles,
   CheckCircle2,
-  Activity,
   Zap,
   ShieldCheck,
   Code2,
@@ -93,7 +92,7 @@ const PROJECTS: Project[] = [
     metrics: 'Interactive ROI Estimator • Live Lead Capture',
     link: 'https://vanguard-ai-b2b-agen-ifi7.bolt.host',
     accent: 'from-blue-500/25 via-cyan-400/20 to-indigo-500/25 border-cyan-400/40',
-    glow: 'hover:shadow-[0_24px_60px_rgba(6,182,212,0.28)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(6,182,212,0.3)]',
     icon: <Bot className="w-5 h-5 text-cyan-300" />,
   },
   {
@@ -117,7 +116,7 @@ const PROJECTS: Project[] = [
     metrics: 'Live Yield Calculator • High-Net-Worth UX',
     link: 'https://aurelia-estates-webs-ei6m.bolt.host',
     accent: 'from-amber-500/25 via-orange-400/20 to-yellow-500/25 border-amber-400/40',
-    glow: 'hover:shadow-[0_24px_60px_rgba(245,158,11,0.28)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(245,158,11,0.3)]',
     icon: <Building2 className="w-5 h-5 text-amber-300" />,
   },
   {
@@ -141,7 +140,7 @@ const PROJECTS: Project[] = [
     metrics: 'Conversion-First Booking • Mobile Optimized',
     link: 'https://luxury-dental-clinic-imax.bolt.host',
     accent: 'from-emerald-500/25 via-teal-400/20 to-cyan-500/25 border-emerald-400/40',
-    glow: 'hover:shadow-[0_24px_60px_rgba(16,185,129,0.28)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(16,185,129,0.3)]',
     icon: <Stethoscope className="w-5 h-5 text-emerald-300" />,
   },
 ];
@@ -184,17 +183,17 @@ const CLIENT_SOLUTIONS = [
     goal: 'I sell high-ticket property or consulting & need authority',
     systemName: 'Interactive Yield & Investor Portal',
     summary:
-      'Editorial dark-and-light luxury interface with embedded mortgage/yield simulators and private viewing request routing.',
+      'Editorial luminous-and-glass interface with embedded mortgage/yield simulators and private viewing request routing.',
     timeline: '10–14 Days',
     deliverableTag: 'Aurelia Estates Architecture',
     projectRef: 'aurelia',
   },
   {
     id: 'custom-webapp',
-    goal: 'I want an app-like website with 3D polish & Ctrl+K search',
+    goal: 'I want an app-like website with 3D Canvas & Ctrl+K search',
     systemName: 'Full Multi-Page React Command Suite',
     summary:
-      'Custom multi-route React & TypeScript platform with 3D orbital visuals, spotlight search, slide-over drawers, and zero bloated plugins.',
+      'Custom multi-route React & TypeScript platform with 110-node interactive 3D globe, spotlight search, slide-over drawers, and zero bloated plugins.',
     timeline: '14–18 Days',
     deliverableTag: 'Durjoy Flagship Suite',
     projectRef: 'vanguard',
@@ -255,148 +254,187 @@ function ScrollToTop() {
   return null;
 }
 
-/* -------------------- 3D INTERACTIVE ORBITAL CORE (HERO 3D ANIMATION) -------------------- */
-function Orbital3DEngine() {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [tilt, setTilt] = useState({ x: 8, y: -12 });
+/* -------------------- REAL-TIME 110-NODE 3D PARTICLE GLOBE (HTML5 CANVAS) -------------------- */
+function Interactive3DGlobe() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pointerRef = useRef({ x: 0, y: 0, active: false });
   const [pulseStep, setPulseStep] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setPulseStep((prev) => (prev + 1) % 4);
-    }, 1600);
+    }, 1500);
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animId: number;
+    const width = (canvas.width = 460);
+    const height = (canvas.height = 300);
+    const cx = width / 2;
+    const cy = height / 2;
+    const radius = 108;
+
+    const count = 110;
+    const points: { x: number; y: number; z: number; color: string }[] = [];
+    const palette = ['#38BDF8', '#818CF8', '#34D399', '#FBBF24', '#60A5FA'];
+
+    for (let i = 0; i < count; i++) {
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      points.push({
+        x: radius * Math.cos(theta) * Math.sin(phi),
+        y: radius * Math.sin(theta) * Math.sin(phi),
+        z: radius * Math.cos(phi),
+        color: palette[i % palette.length],
+      });
+    }
+
+    let angleY = 0;
+    let angleX = 0.25;
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      const speedY = pointerRef.current.active ? 0.016 + pointerRef.current.x * 0.025 : 0.008;
+      const targetAngleX = pointerRef.current.active ? pointerRef.current.y * 0.7 : 0.25;
+      angleY += speedY;
+      angleX += (targetAngleX - angleX) * 0.06;
+
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
+      const cosX = Math.cos(angleX);
+      const sinX = Math.sin(angleX);
+
+      const projected = points.map((p) => {
+        const x1 = p.x * cosY - p.z * sinY;
+        const z1 = p.z * cosY + p.x * sinY;
+        const y2 = p.y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + p.y * sinX;
+
+        const scale = 320 / (320 + z2);
+        return {
+          sx: cx + x1 * scale,
+          sy: cy + y2 * scale,
+          z: z2,
+          scale,
+          color: p.color,
+        };
+      });
+
+      for (let i = 0; i < projected.length; i++) {
+        for (let j = i + 1; j < projected.length; j++) {
+          const dx = projected[i].sx - projected[j].sx;
+          const dy = projected[i].sy - projected[j].sy;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 42) {
+            const alpha = (1 - dist / 42) * 0.35;
+            ctx.strokeStyle = `rgba(99, 102, 241, ${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(projected[i].sx, projected[i].sy);
+            ctx.lineTo(projected[j].sx, projected[j].sy);
+            ctx.stroke();
+          }
+        }
+      }
+
+      projected
+        .sort((a, b) => b.z - a.z)
+        .forEach((pt) => {
+          const size = Math.max(1.6, pt.scale * 3.1);
+          ctx.beginPath();
+          ctx.arc(pt.sx, pt.sy, size, 0, Math.PI * 2);
+          ctx.fillStyle = pt.color;
+          ctx.shadowBlur = pt.z < 0 ? 12 : 0;
+          ctx.shadowColor = pt.color;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        });
+
+      animId = requestAnimationFrame(render);
+    };
+
+    render();
+    return () => cancelAnimationFrame(animId);
+  }, []);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const normX = (e.clientX - rect.left) / rect.width - 0.5;
-    const normY = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ x: -normY * 22, y: normX * 26 });
+    const rect = e.currentTarget.getBoundingClientRect();
+    pointerRef.current = {
+      x: (e.clientX - rect.left) / rect.width - 0.5,
+      y: (e.clientY - rect.top) / rect.height - 0.5,
+      active: true,
+    };
   };
 
   return (
     <div
-      ref={containerRef}
       onMouseMove={handleMouseMove}
-      onMouseLeave={() => setTilt({ x: 8, y: -12 })}
-      style={{ perspective: '1200px' }}
-      className="relative select-none"
+      onMouseLeave={() => {
+        pointerRef.current.active = false;
+      }}
+      className="rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-6 shadow-[0_30px_80px_rgba(79,70,229,0.32)] border border-indigo-400/30 relative overflow-hidden select-none"
     >
-      {/* Inline Keyframes for True 3D Orbital Rotation */}
-      <style>{`
-        @keyframes spin3dSlow {
-          0% { transform: rotateX(68deg) rotateY(12deg) rotateZ(0deg); }
-          100% { transform: rotateX(68deg) rotateY(12deg) rotateZ(360deg); }
-        }
-        @keyframes spin3dReverse {
-          0% { transform: rotateX(72deg) rotateY(-24deg) rotateZ(360deg); }
-          100% { transform: rotateX(72deg) rotateY(-24deg) rotateZ(0deg); }
-        }
-        @keyframes floatCore {
-          0%, 100% { transform: translateY(0px) scale(1); }
-          50% { transform: translateY(-8px) scale(1.04); }
-        }
-      `}</style>
+      <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-cyan-400/25 blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-fuchsia-500/20 blur-3xl pointer-events-none" />
 
-      <div
-        style={{
-          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
-          transformStyle: 'preserve-3d',
-          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        className="rounded-3xl bg-gradient-to-br from-[#0B0E17] via-[#111827] to-[#090D16] text-white p-6 sm:p-7 shadow-[0_30px_80px_rgba(15,23,42,0.45)] border border-white/15 relative overflow-hidden"
-      >
-        {/* Ambient 3D Neon Core Glow */}
-        <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-indigo-600/25 blur-3xl pointer-events-none" />
-
-        {/* Top Bar */}
-        <div className="relative flex items-center justify-between pb-4 border-b border-white/10">
-          <div className="flex items-center gap-2">
-            <Orbit className="w-4 h-4 text-cyan-400 animate-spin" style={{ animationDuration: '8s' }} />
-            <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
-              3D Neural Lead Core • Move Cursor
-            </span>
-          </div>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-            3D ACTIVE • 60FPS
+      <div className="relative flex items-center justify-between pb-3 border-b border-white/10">
+        <div className="flex items-center gap-2">
+          <Orbit className="w-4 h-4 text-cyan-300 animate-spin" style={{ animationDuration: '7s' }} />
+          <span className="text-xs font-mono uppercase tracking-wider text-indigo-200">
+            Interactive 3D Neural Globe • Spin Me
           </span>
         </div>
+        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+          3D CANVAS • 60FPS
+        </span>
+      </div>
 
-        {/* True 3D Rotating Gyroscope Visual */}
-        <div
-          className="relative h-52 my-4 flex items-center justify-center"
-          style={{ transformStyle: 'preserve-3d' }}
-        >
-          {/* Outer Rotating 3D Ring */}
-          <div
-            style={{ animation: 'spin3dSlow 11s linear infinite' }}
-            className="absolute w-48 h-48 rounded-full border-2 border-cyan-400/50 shadow-[0_0_30px_rgba(34,211,238,0.25)]"
-          >
-            <span className="absolute -top-1.5 left-1/2 w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]" />
-          </div>
+      <div className="relative flex items-center justify-center my-2">
+        <canvas ref={canvasRef} className="w-full max-w-[420px] h-[250px] cursor-grab active:cursor-grabbing" />
+        <div className="absolute top-3 left-2 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-cyan-300">
+          110 Live Nodes
+        </div>
+        <div className="absolute bottom-3 right-2 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-amber-300">
+          Drag / Hover to Orbit
+        </div>
+      </div>
 
-          {/* Inner Reverse Rotating 3D Ring */}
-          <div
-            style={{ animation: 'spin3dReverse 7s linear infinite' }}
-            className="absolute w-36 h-36 rounded-full border border-indigo-400/60 border-dashed"
-          >
-            <span className="absolute -bottom-1.5 left-1/2 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />
-          </div>
-
-          {/* Levitating 3D Core Sphere */}
-          <div
-            style={{ animation: 'floatCore 3.5s ease-in-out infinite' }}
-            className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-600 to-cyan-500 p-[1px] shadow-[0_0_45px_rgba(59,130,246,0.65)]"
-          >
-            <div className="w-full h-full rounded-2xl bg-[#0B0F1A]/90 backdrop-blur-md flex flex-col items-center justify-center">
-              <Cpu className="w-6 h-6 text-cyan-300" />
-              <span className="text-[9px] font-mono text-cyan-200 mt-1">AI CORE</span>
+      <div className="relative space-y-2">
+        {[
+          { label: '01. Interactive 3D Spatial Hook', badge: 'Bounce -42%' },
+          { label: '02. Real-Time ROI & Yield Engine', badge: '3.4x Leads' },
+          { label: '03. Automated Web3Forms Dispatch', badge: '240ms' },
+          { label: '04. Founder Inbox Ready-to-Close', badge: '100% Sync' },
+        ].map((node, idx) => {
+          const active = pulseStep === idx;
+          return (
+            <div
+              key={idx}
+              className={`px-3.5 py-2 rounded-xl border transition-all duration-500 flex items-center justify-between text-xs ${
+                active
+                  ? 'bg-gradient-to-r from-blue-500/35 via-indigo-500/30 to-cyan-500/25 border-cyan-300/70 scale-[1.02]'
+                  : 'bg-white/[0.05] border-white/10 opacity-65'
+              }`}
+            >
+              <span className="font-semibold flex items-center gap-2">
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    active ? 'bg-cyan-300 animate-ping' : 'bg-slate-500'
+                  }`}
+                />
+                {node.label}
+              </span>
+              <span className="font-mono text-[11px] text-cyan-300">{node.badge}</span>
             </div>
-          </div>
-
-          {/* Floating 3D Telemetry Badges */}
-          <div className="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-cyan-300">
-            ROI Engine: ON
-          </div>
-          <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-emerald-300">
-            Latency: 0.24s
-          </div>
-        </div>
-
-        {/* Live Telemetry Pipeline Steps */}
-        <div className="relative space-y-2.5">
-          {[
-            { label: '01. 3D Interactive Hook', badge: 'Bounce -42%' },
-            { label: '02. Live ROI & Yield Calc', badge: '3.4x Leads' },
-            { label: '03. Automated Web3Forms Dispatch', badge: '240ms' },
-            { label: '04. Founder Inbox Ready-to-Close', badge: '100% Sync' },
-          ].map((node, idx) => {
-            const active = pulseStep === idx;
-            return (
-              <div
-                key={idx}
-                className={`px-3.5 py-2.5 rounded-xl border transition-all duration-500 flex items-center justify-between text-xs ${
-                  active
-                    ? 'bg-gradient-to-r from-blue-600/35 to-cyan-600/20 border-cyan-400/70 scale-[1.02]'
-                    : 'bg-white/[0.04] border-white/10 opacity-60'
-                }`}
-              >
-                <span className="font-semibold flex items-center gap-2">
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full ${
-                      active ? 'bg-cyan-300 animate-ping' : 'bg-slate-600'
-                    }`}
-                  />
-                  {node.label}
-                </span>
-                <span className="font-mono text-[11px] text-cyan-300">{node.badge}</span>
-              </div>
-            );
-          })}
-        </div>
+          );
+        })}
       </div>
     </div>
   );
@@ -437,7 +475,7 @@ function SpotlightCard({
         className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-10"
         style={{
           opacity: pos.opacity,
-          background: `radial-gradient(420px circle at ${pos.x}px ${pos.y}px, rgba(59, 130, 246, 0.16), transparent 65%)`,
+          background: `radial-gradient(420px circle at ${pos.x}px ${pos.y}px, rgba(99, 102, 241, 0.18), transparent 65%)`,
         }}
       />
       {children}
@@ -456,7 +494,7 @@ function ToastBanner({ message, onClose }: { message: string | null; onClose: ()
   if (!message) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#0F1117]/95 backdrop-blur-xl text-white text-xs font-medium shadow-[0_16px_40px_rgba(37,99,235,0.35)] border border-blue-400/40">
+    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#0F172A]/95 backdrop-blur-xl text-white text-xs font-medium shadow-[0_16px_40px_rgba(79,70,229,0.35)] border border-indigo-400/40">
       <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
       <span>{message}</span>
       <button onClick={onClose} className="text-neutral-400 hover:text-white cursor-pointer">
@@ -550,15 +588,15 @@ function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 px-4"
+      className="fixed inset-0 z-[60] bg-indigo-950/55 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/70 shadow-[0_30px_90px_rgba(15,23,42,0.4)] overflow-hidden ring-1 ring-blue-500/25"
+        className="w-full max-w-xl rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/70 shadow-[0_30px_90px_rgba(30,27,75,0.4)] overflow-hidden ring-1 ring-indigo-500/25"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/70">
-          <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/80 via-white to-indigo-50/80">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
             <Search className="w-4 h-4" />
           </div>
           <input
@@ -597,13 +635,13 @@ function CommandPalette({
                     {item.icon}
                   </div>
                   <div>
-                    <div className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
+                    <div className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
                       {item.label}
                     </div>
                     <div className="text-[11px] text-slate-400">{item.group}</div>
                   </div>
                 </div>
-                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100/80 text-slate-500 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100/80 text-slate-500 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
                   {item.hint}
                 </span>
               </button>
@@ -613,7 +651,7 @@ function CommandPalette({
 
         <div className="px-5 py-3 bg-slate-50/90 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500 font-mono">
           <span className="flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
             Durjoy Spotlight Search
           </span>
           <span>Press Ctrl+K anywhere</span>
@@ -635,16 +673,16 @@ function ProjectQuickDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-md flex justify-end"
+      className="fixed inset-0 z-[60] bg-indigo-950/50 backdrop-blur-md flex justify-end"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white/95 backdrop-blur-2xl h-full shadow-[-20px_0_60px_rgba(15,23,42,0.3)] border-l border-white/70 flex flex-col justify-between overflow-y-auto"
+        className="w-full max-w-lg bg-white/95 backdrop-blur-2xl h-full shadow-[-20px_0_60px_rgba(30,27,75,0.3)] border-l border-white/70 flex flex-col justify-between overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6 sm:p-8 space-y-6">
           <div className="flex items-center justify-between pb-4 border-b border-slate-200/80">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-xs font-mono text-blue-600 font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-xs font-mono text-indigo-600 font-semibold">
               <Eye className="w-3.5 h-3.5" />
               <span>LIVE SYSTEM INSPECTOR</span>
             </div>
@@ -657,11 +695,11 @@ function ProjectQuickDrawer({
           </div>
 
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#0F1117] border border-white/10 shadow-lg flex items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-[#0F172A] border border-white/10 shadow-lg flex items-center justify-center">
               {project.icon}
             </div>
             <div>
-              <span className="text-xs font-mono text-blue-600 font-semibold">
+              <span className="text-xs font-mono text-indigo-600 font-semibold">
                 {project.category}
               </span>
               <h2 className="text-2xl font-bold text-slate-900">{project.title}</h2>
@@ -670,8 +708,8 @@ function ProjectQuickDrawer({
 
           <p className="text-sm text-slate-600 leading-relaxed">{project.description}</p>
 
-          <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-blue-100 space-y-2">
-            <div className="text-xs font-mono uppercase text-blue-600 font-semibold">
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-indigo-50/70 to-cyan-50/60 border border-indigo-100 space-y-2">
+            <div className="text-xs font-mono uppercase text-indigo-600 font-semibold">
               Engineered Architecture
             </div>
             <p className="text-xs text-slate-700 leading-relaxed">{project.solution}</p>
@@ -710,7 +748,7 @@ function ProjectQuickDrawer({
           <Link
             to={`/systems/${project.id}`}
             onClick={onClose}
-            className="py-3.5 px-4 rounded-xl bg-white border border-slate-200 text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 hover:border-blue-500 hover:text-blue-600 transition-all shadow-xs"
+            className="py-3.5 px-4 rounded-xl bg-white border border-slate-200 text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 hover:border-indigo-500 hover:text-indigo-600 transition-all shadow-xs"
           >
             <span>Full Case Study</span>
             <ChevronRight className="w-4 h-4" />
@@ -719,7 +757,7 @@ function ProjectQuickDrawer({
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 hover:shadow-lg hover:shadow-blue-500/30 transition-all"
+            className="py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 hover:shadow-lg hover:shadow-indigo-500/30 transition-all"
           >
             <span>Launch Live App</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -730,17 +768,17 @@ function ProjectQuickDrawer({
   );
 }
 
-/* -------------------- INSTANT CLIENT DEMAND MATCHER ("JO MAANGE WO MILE") -------------------- */
+/* -------------------- CLIENT DEMAND NAVIGATOR ("JO MAANGE WO MILE") -------------------- */
 function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project) => void }) {
   const [selectedId, setSelectedId] = useState(CLIENT_SOLUTIONS[0].id);
   const current = CLIENT_SOLUTIONS.find((s) => s.id === selectedId) || CLIENT_SOLUTIONS[0];
   const linkedProject = PROJECTS.find((p) => p.id === current.projectRef) || PROJECTS[0];
 
   return (
-    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_24px_70px_rgba(15,23,42,0.07)] ring-1 ring-slate-900/5">
+    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/90 p-6 sm:p-9 shadow-[0_24px_70px_rgba(79,70,229,0.09)] ring-1 ring-indigo-900/5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
             <Compass className="w-3.5 h-3.5" />
             <span>Interactive Solution Matcher — Select Your Goal</span>
           </div>
@@ -760,8 +798,8 @@ function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project
                 onClick={() => setSelectedId(item.id)}
                 className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                   active
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-lg shadow-blue-600/25 scale-[1.01]'
-                    : 'bg-slate-50/90 border-slate-200/80 text-slate-800 hover:border-blue-400'
+                    ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white border-transparent shadow-lg shadow-indigo-600/25 scale-[1.01]'
+                    : 'bg-slate-50/90 border-slate-200/80 text-slate-800 hover:border-indigo-400'
                 }`}
               >
                 <span className="text-sm font-bold">{item.goal}</span>
@@ -773,7 +811,7 @@ function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project
           })}
         </div>
 
-        <div className="lg:col-span-6 rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-7 border border-white/15 shadow-xl space-y-5">
+        <div className="lg:col-span-6 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-7 border border-indigo-400/25 shadow-xl space-y-5">
           <div className="flex items-center justify-between">
             <span className="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-[11px] font-mono">
               {current.deliverableTag}
@@ -781,7 +819,7 @@ function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project
             <span className="text-xs font-mono text-emerald-400">Build: {current.timeline}</span>
           </div>
           <h3 className="text-xl sm:text-2xl font-extrabold text-white">{current.systemName}</h3>
-          <p className="text-sm text-slate-300 leading-relaxed">{current.summary}</p>
+          <p className="text-sm text-indigo-100/80 leading-relaxed">{current.summary}</p>
           <div className="grid sm:grid-cols-2 gap-3 pt-2">
             <button
               onClick={() => onQuickPreview(linkedProject)}
@@ -792,7 +830,7 @@ function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project
             </button>
             <Link
               to={`/contact?system=${encodeURIComponent(current.systemName)}`}
-              className="py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/25"
+              className="py-3 px-4 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-cyan-500/25"
             >
               <span>Deploy This System</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -835,17 +873,17 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
     blue: {
       btn: 'from-blue-600 to-indigo-600',
       badge: 'bg-blue-500/20 text-cyan-300 border-cyan-400/30',
-      ring: 'border-blue-500/40 shadow-[0_25px_70px_rgba(37,99,235,0.28)]',
+      ring: 'border-blue-400/40 shadow-[0_25px_70px_rgba(59,130,246,0.3)]',
     },
     emerald: {
-      btn: 'from-emerald-600 to-teal-600',
+      btn: 'from-emerald-500 to-teal-600',
       badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
-      ring: 'border-emerald-500/40 shadow-[0_25px_70px_rgba(16,185,129,0.28)]',
+      ring: 'border-emerald-400/40 shadow-[0_25px_70px_rgba(16,185,129,0.3)]',
     },
     amber: {
       btn: 'from-amber-500 to-orange-600',
       badge: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
-      ring: 'border-amber-500/40 shadow-[0_25px_70px_rgba(245,158,11,0.28)]',
+      ring: 'border-amber-400/40 shadow-[0_25px_70px_rgba(245,158,11,0.3)]',
     },
   };
 
@@ -853,7 +891,7 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
   const palette = colorMap[themeColor];
 
   return (
-    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_24px_70px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/5">
+    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/90 p-6 sm:p-9 shadow-[0_24px_70px_rgba(79,70,229,0.09)] ring-1 ring-indigo-900/5">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
@@ -864,7 +902,7 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
             See Your Own Brand Live in 1 Second
           </h2>
         </div>
-        <span className="text-xs font-mono px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 self-start">
+        <span className="text-xs font-mono px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 self-start">
           Type your business name below ↓
         </span>
       </div>
@@ -880,7 +918,7 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
               value={brandName}
               onChange={(e) => setBrandName(e.target.value)}
               placeholder="Enter your brand name..."
-              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-indigo-600 focus:bg-white transition-all"
             />
           </div>
 
@@ -896,8 +934,8 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
                   onClick={() => setIndustry(ind)}
                   className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                     industry === ind
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                      : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-xs'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-indigo-400'
                   }`}
                 >
                   {ind}
@@ -922,7 +960,7 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
                   onClick={() => setThemeColor(c.id as 'blue' | 'emerald' | 'amber')}
                   className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all ${
                     themeColor === c.id
-                      ? 'border-slate-900 bg-slate-100 text-slate-900'
+                      ? 'border-indigo-600 bg-indigo-50 text-indigo-900'
                       : 'border-slate-200 text-slate-500 hover:border-slate-300'
                   }`}
                 >
@@ -936,15 +974,15 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
 
         <div className="lg:col-span-7">
           <div
-            className={`rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white border ${palette.ring} overflow-hidden transition-all duration-500`}
+            className={`rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white border ${palette.ring} overflow-hidden transition-all duration-500`}
           >
-            <div className="px-4 py-3 bg-white/[0.04] border-b border-white/10 flex items-center justify-between">
+            <div className="px-4 py-3 bg-white/[0.05] border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
               </div>
-              <div className="px-3 py-1 rounded-lg bg-black/40 text-[11px] font-mono text-slate-300 truncate max-w-[220px]">
+              <div className="px-3 py-1 rounded-lg bg-black/40 text-[11px] font-mono text-indigo-200 truncate max-w-[220px]">
                 https://{(brandName || 'your-brand').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.vercel.app
               </div>
               <span className="text-[10px] font-mono text-emerald-400">LIVE PREVIEW</span>
@@ -967,12 +1005,12 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
                 <h3 className="text-xl sm:text-2xl font-extrabold leading-snug text-white">
                   {current.headline}
                 </h3>
-                <p className="text-xs text-slate-300">{current.stat}</p>
+                <p className="text-xs text-indigo-100/80">{current.stat}</p>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3 pt-2">
-                <div className="p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
-                  <div className="text-[10px] font-mono text-slate-400 uppercase">
+                <div className="p-3.5 rounded-2xl bg-white/[0.08] border border-white/15">
+                  <div className="text-[10px] font-mono text-indigo-200 uppercase">
                     {current.calcLabel}
                   </div>
                   <div className="text-lg font-extrabold text-white mt-0.5">{current.calcValue}</div>
@@ -1001,10 +1039,10 @@ function BeforeAfterSlider() {
   const [sliderPos, setSliderPos] = useState(58);
 
   return (
-    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_20px_60px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/5 space-y-6">
+    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/90 p-6 sm:p-9 shadow-[0_20px_60px_rgba(79,70,229,0.08)] ring-1 ring-indigo-900/5 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-1">
             <MoveHorizontal className="w-3.5 h-3.5" />
             <span>Drag Slider To Compare</span>
           </div>
@@ -1016,7 +1054,7 @@ function BeforeAfterSlider() {
       </div>
 
       <div className="relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 select-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-10 flex flex-col justify-between">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-6 sm:p-10 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-mono">
               AFTER: DURJOY 3D SYSTEM (60FPS)
@@ -1024,26 +1062,26 @@ function BeforeAfterSlider() {
             <span className="text-xs font-mono text-cyan-300">Conversion Rate: 3.8x Higher</span>
           </div>
           <div className="grid sm:grid-cols-3 gap-4 my-auto">
-            <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-              <div className="text-xs text-slate-300">Lead Response Speed</div>
+            <div className="p-4 rounded-2xl bg-white/10 border border-white/15">
+              <div className="text-xs text-indigo-200">Lead Response Speed</div>
               <div className="text-2xl font-extrabold text-emerald-400 mt-1">&lt; 45 Sec</div>
             </div>
-            <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-              <div className="text-xs text-slate-300">Interactive Tools</div>
+            <div className="p-4 rounded-2xl bg-white/10 border border-white/15">
+              <div className="text-xs text-indigo-200">Interactive Tools</div>
               <div className="text-2xl font-extrabold text-cyan-300 mt-1">Live ROI Calc</div>
             </div>
-            <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
-              <div className="text-xs text-slate-300">Client Trust Score</div>
+            <div className="p-4 rounded-2xl bg-white/10 border border-white/15">
+              <div className="text-xs text-indigo-200">Client Trust Score</div>
               <div className="text-2xl font-extrabold text-white mt-1">99 / 100</div>
             </div>
           </div>
-          <div className="text-xs text-slate-400 font-mono">
-            ● Automated Gmail + CRM Webhook • 3D Orbital UI • Zero Bloat
+          <div className="text-xs text-indigo-200/80 font-mono">
+            ● Automated Gmail + CRM Webhook • 3D Particle Globe • Zero Bloat
           </div>
         </div>
 
         <div
-          className="absolute inset-0 bg-slate-200 text-slate-700 p-6 sm:p-10 flex flex-col justify-between border-r-2 border-blue-500"
+          className="absolute inset-0 bg-slate-200 text-slate-700 p-6 sm:p-10 flex flex-col justify-between border-r-2 border-indigo-500"
           style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
         >
           <div className="flex items-center justify-between">
@@ -1076,10 +1114,10 @@ function BeforeAfterSlider() {
           className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20"
         />
         <div
-          className="pointer-events-none absolute top-0 bottom-0 w-1 bg-blue-500 shadow-[0_0_20px_#3b82f6] z-10 flex items-center justify-center"
+          className="pointer-events-none absolute top-0 bottom-0 w-1 bg-indigo-500 shadow-[0_0_20px_#6366f1] z-10 flex items-center justify-center"
           style={{ left: `${sliderPos}%` }}
         >
-          <div className="w-9 h-9 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center border-2 border-white">
+          <div className="w-9 h-9 rounded-full bg-indigo-600 text-white shadow-lg flex items-center justify-center border-2 border-white">
             <MoveHorizontal className="w-4 h-4" />
           </div>
         </div>
@@ -1120,13 +1158,13 @@ function LiveAiConcierge({ onNotify }: { onNotify: (msg: string) => void }) {
   };
 
   return (
-    <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-8 border border-white/15 shadow-xl flex flex-col justify-between space-y-6">
+    <div className="rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-6 sm:p-8 border border-indigo-400/25 shadow-xl flex flex-col justify-between space-y-6">
       <div className="flex items-center justify-between">
         <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan-300">
           <MessageSquare className="w-4 h-4" />
           <span>INTERACTIVE AI LEAD CONCIERGE</span>
         </div>
-        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">
+        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-indigo-200">
           Step {step + 1} / 3
         </span>
       </div>
@@ -1135,17 +1173,17 @@ function LiveAiConcierge({ onNotify }: { onNotify: (msg: string) => void }) {
         {scenarios.slice(0, step + 1).map((item, idx) => (
           <div
             key={idx}
-            className="p-4 rounded-2xl bg-white/[0.06] border border-white/10 space-y-1 transition-all"
+            className="p-4 rounded-2xl bg-white/[0.08] border border-white/15 space-y-1 transition-all"
           >
             <div className="text-[11px] font-mono text-emerald-400 uppercase">{item.role}</div>
-            <div className="text-sm text-slate-200">{item.msg}</div>
+            <div className="text-sm text-indigo-50">{item.msg}</div>
           </div>
         ))}
       </div>
 
       <button
         onClick={handleNext}
-        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-blue-600/25"
+        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-cyan-500/25"
       >
         <span>{scenarios[step].actionLabel}</span>
       </button>
@@ -1163,12 +1201,12 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
   const extraMonthlyRevenue = Math.max(0, (upgradedLeads - currentLeads) * avgClientValue);
 
   return (
-    <div className="relative rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_20px_60px_rgba(37,99,235,0.08)] ring-1 ring-slate-900/5 overflow-hidden">
-      <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+    <div className="relative rounded-3xl bg-white/90 backdrop-blur-xl border border-white/90 p-6 sm:p-9 shadow-[0_20px_60px_rgba(79,70,229,0.09)] ring-1 ring-indigo-900/5 overflow-hidden">
+      <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-indigo-500/10 blur-3xl pointer-events-none" />
 
       <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
             <Sliders className="w-3.5 h-3.5" />
             <span>Interactive Sandbox — Drag Sliders</span>
           </div>
@@ -1220,18 +1258,18 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
           </div>
         </div>
 
-        <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0F172A] text-white p-6 sm:p-7 space-y-5 shadow-[0_20px_50px_rgba(15,23,42,0.3)] border border-white/10">
-          <div className="flex justify-between text-xs text-slate-400 font-mono pb-3 border-b border-white/10">
+        <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-6 sm:p-7 space-y-5 shadow-[0_20px_50px_rgba(30,27,75,0.3)] border border-indigo-400/25">
+          <div className="flex justify-between text-xs text-indigo-200 font-mono pb-3 border-b border-white/10">
             <span>Static Site: ~{currentLeads} leads/mo</span>
             <span className="text-emerald-400 font-semibold">Engineered: ~{upgradedLeads} leads/mo</span>
           </div>
           <div>
-            <div className="text-xs text-slate-400 uppercase tracking-wider font-mono">
+            <div className="text-xs text-indigo-200 uppercase tracking-wider font-mono">
               Projected Monthly Pipeline Gain
             </div>
             <div className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent mt-1.5">
               +${extraMonthlyRevenue.toLocaleString()}
-              <span className="text-xs font-normal text-slate-400"> / mo</span>
+              <span className="text-xs font-normal text-indigo-200"> / mo</span>
             </div>
           </div>
           <Link
@@ -1239,7 +1277,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
               `ROI Sandbox Projection (+$${extraMonthlyRevenue.toLocaleString()}/mo)`
             )}`}
             onClick={() => onNotify('Projection attached to project inquiry')}
-            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/25"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/25"
           >
             <span>Build This Calculator For My Site</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -1264,19 +1302,19 @@ function HomePage({
 
   return (
     <div>
-      {/* 1. Split Kinetic Hero Section With Live 3D Orbital Core */}
+      {/* 1. Split Kinetic Hero Section With Interactive 3D Particle Globe */}
       <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 px-6">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-blue-200/70 shadow-xs text-xs font-semibold text-slate-800">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-indigo-200 shadow-xs text-xs font-semibold text-slate-800">
+                <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
                 <span>3D Conversion-Engineered Web & AI Platforms</span>
               </div>
 
               <button
                 onClick={onOpenCommand}
-                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F1117] text-white text-xs font-mono hover:bg-blue-600 transition-all shadow-sm cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-slate-900 to-indigo-950 text-white text-xs font-mono hover:from-blue-600 hover:to-indigo-600 transition-all shadow-sm cursor-pointer"
               >
                 <Command className="w-3 h-3 text-cyan-400" />
                 <span>Quick Search (Ctrl+K)</span>
@@ -1291,32 +1329,32 @@ function HomePage({
             </h1>
 
             <p className="text-lg text-slate-600 max-w-xl leading-relaxed">
-              Turning static business websites into hypnotic, high-converting web apps with 3D spatial UI, custom ROI calculators, and sub-60-second automated lead routing.
+              Turning static business websites into hypnotic, high-converting web apps with real-time 3D spatial visuals, custom ROI calculators, and sub-60-second automated lead routing.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to="/systems"
-                className="px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-semibold text-sm flex items-center gap-2 shadow-[0_14px_34px_rgba(37,99,235,0.32)] hover:shadow-[0_18px_40px_rgba(37,99,235,0.45)] hover:-translate-y-0.5 transition-all"
+                className="px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white font-semibold text-sm flex items-center gap-2 shadow-[0_14px_34px_rgba(79,70,229,0.35)] hover:shadow-[0_18px_42px_rgba(79,70,229,0.48)] hover:-translate-y-0.5 transition-all"
               >
                 <span>Explore Systems Vault</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/resources"
-                className="px-7 py-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200 text-slate-900 font-semibold text-sm hover:border-blue-400 hover:bg-white transition-all shadow-xs"
+                className="px-7 py-4 rounded-2xl bg-white/90 backdrop-blur-md border border-indigo-200/80 text-slate-900 font-semibold text-sm hover:border-indigo-500 hover:bg-white transition-all shadow-xs"
               >
                 Scope & Price Calculator
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200/80 max-w-lg">
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-indigo-200/60 max-w-lg">
               <div>
                 <div className="text-2xl font-extrabold text-slate-900">3+</div>
                 <div className="text-xs text-slate-500 font-medium">Live Industry Builds</div>
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-blue-600">&lt; 60s</div>
+                <div className="text-2xl font-extrabold text-indigo-600">&lt; 60s</div>
                 <div className="text-xs text-slate-500 font-medium">Automated Lead Routing</div>
               </div>
               <div>
@@ -1326,14 +1364,13 @@ function HomePage({
             </div>
           </div>
 
-          {/* Right Rotating 3D Holographic Core */}
           <div className="lg:col-span-5">
-            <Orbital3DEngine />
+            <Interactive3DGlobe />
           </div>
         </div>
       </section>
 
-      {/* 2. CLIENT DEMAND NAVIGATOR ("JO MAANGE WO MILE") */}
+      {/* 2. CLIENT DEMAND NAVIGATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <ClientDemandNavigator onQuickPreview={onQuickPreview} />
@@ -1354,7 +1391,7 @@ function HomePage({
             <div className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
               Featured Production Systems — Hover & Click to Quick-Inspect
             </div>
-            <Link to="/systems" className="text-xs font-semibold text-blue-600 hover:underline">
+            <Link to="/systems" className="text-xs font-semibold text-indigo-600 hover:underline">
               View All Systems →
             </Link>
           </div>
@@ -1363,25 +1400,25 @@ function HomePage({
               <SpotlightCard
                 key={project.id}
                 onClick={() => onQuickPreview(project)}
-                className={`group p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 hover:border-blue-500/60 shadow-sm ${project.glow} hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer`}
+                className={`group p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 hover:border-indigo-500/60 shadow-sm ${project.glow} hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-11 h-11 rounded-2xl bg-[#0F1117] flex items-center justify-center shadow-md">
+                    <div className="w-11 h-11 rounded-2xl bg-[#0F172A] flex items-center justify-center shadow-md">
                       {project.icon}
                     </div>
-                    <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
+                    <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-medium">
                       {project.category}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
+                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
                     {project.title}
                   </h3>
                   <p className="text-sm text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
                     {project.description}
                   </p>
                 </div>
-                <div className="mt-5 pt-4 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                <div className="mt-5 pt-4 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600">
                   <Eye className="w-3.5 h-3.5" />
                   <span>Open Glass Slide-Over Preview</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -1465,7 +1502,7 @@ function HomePage({
       <section className="px-6 pb-16">
         <div className="max-w-4xl mx-auto rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-9 shadow-xs space-y-6">
           <div>
-            <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">
+            <div className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-1">
               Founder Clarity • FAQ
             </div>
             <h2 className="text-2xl font-extrabold text-slate-900">
@@ -1483,12 +1520,12 @@ function HomePage({
                 >
                   <button
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-slate-900 cursor-pointer hover:text-blue-600 transition-colors"
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-slate-900 cursor-pointer hover:text-indigo-600 transition-colors"
                   >
                     <span>{item.q}</span>
                     <ChevronDown
                       className={`w-4 h-4 shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'
+                        isOpen ? 'rotate-180 text-indigo-600' : 'text-slate-400'
                       }`}
                     />
                   </button>
@@ -1506,8 +1543,8 @@ function HomePage({
 
       {/* 9. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
       <section className="px-6 pb-20">
-        <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 border border-white/15 shadow-[0_25px_70px_rgba(15,23,42,0.3)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
-          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+        <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-8 sm:p-10 border border-indigo-400/25 shadow-[0_25px_70px_rgba(30,27,75,0.3)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
+          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
 
           <div className="relative space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400">
@@ -1517,7 +1554,7 @@ function HomePage({
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Built With Modern Full-Stack Discipline, Not Page Builders.
             </h2>
-            <p className="text-sm text-slate-300 leading-relaxed">
+            <p className="text-sm text-indigo-100/80 leading-relaxed">
               B.Tech Computer Science (Data Science) engineer specializing in conversion-first React & TypeScript interfaces, interactive financial calculators, and automated lead-capture workflows.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
@@ -1525,7 +1562,7 @@ function HomePage({
                 (skill) => (
                   <span
                     key={skill}
-                    className="px-3 py-1 rounded-xl bg-white/10 border border-white/10 text-xs font-mono text-slate-200"
+                    className="px-3 py-1 rounded-xl bg-white/10 border border-white/10 text-xs font-mono text-indigo-100"
                   >
                     {skill}
                   </span>
@@ -1539,14 +1576,14 @@ function HomePage({
               href="https://github.com/durjoydas986321-wq"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-6 py-3.5 rounded-2xl bg-white text-slate-900 text-xs font-bold flex items-center justify-center gap-2 hover:bg-blue-500 hover:text-white transition-all shadow-md"
+              className="px-6 py-3.5 rounded-2xl bg-white text-slate-900 text-xs font-bold flex items-center justify-center gap-2 hover:bg-cyan-400 hover:text-slate-950 transition-all shadow-md"
             >
               <span>GitHub Profile (@durjoydas986321-wq)</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
             <Link
               to="/contact"
-              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold flex items-center justify-center gap-2 hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-600/30"
+              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 text-white text-xs font-bold flex items-center justify-center gap-2 hover:from-cyan-400 hover:to-blue-500 transition-all shadow-lg shadow-cyan-500/30"
             >
               <span>Book Direct Engineering Call</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -1572,7 +1609,7 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
       <div className="max-w-6xl mx-auto">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
           <div>
-            <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+            <div className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
               /systems • Production Vault
             </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -1590,8 +1627,8 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
                 onClick={() => setActiveFilter(cat)}
                 className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   activeFilter === cat
-                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25'
-                    : 'bg-white/80 backdrop-blur-md border border-slate-200 text-slate-600 hover:border-blue-400'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-indigo-600/25'
+                    : 'bg-white/80 backdrop-blur-md border border-slate-200 text-slate-600 hover:border-indigo-400'
                 }`}
               >
                 {cat}
@@ -1604,7 +1641,7 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
           {filteredProjects.map((project) => (
             <div
               key={project.id}
-              className={`group rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 flex flex-col justify-between border border-white/15 shadow-xl ${project.glow} hover:-translate-y-2 transition-all duration-300`}
+              className={`group rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-6 flex flex-col justify-between border border-indigo-400/25 shadow-xl ${project.glow} hover:-translate-y-2 transition-all duration-300`}
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
@@ -1615,20 +1652,20 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
                   </div>
                   <button
                     onClick={() => onQuickPreview(project)}
-                    className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-white/10 hover:bg-blue-600 text-slate-200 transition-colors cursor-pointer flex items-center gap-1.5"
+                    className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-white/10 hover:bg-indigo-600 text-indigo-100 transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <Eye className="w-3 h-3" />
                     <span>Quick View</span>
                   </button>
                 </div>
 
-                <div className="text-xs text-slate-400 font-medium mb-1">{project.tag}</div>
+                <div className="text-xs text-indigo-200/75 font-medium mb-1">{project.tag}</div>
                 <Link to={`/systems/${project.id}`}>
                   <h3 className="text-xl font-bold tracking-tight mb-3 group-hover:text-cyan-300 transition-colors">
                     {project.title}
                   </h3>
                 </Link>
-                <p className="text-sm text-slate-300 leading-relaxed mb-6">
+                <p className="text-sm text-indigo-100/80 leading-relaxed mb-6">
                   {project.description}
                 </p>
               </div>
@@ -1647,7 +1684,7 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-white text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-blue-500 hover:text-white transition-all"
+                    className="py-2.5 px-3 rounded-xl bg-white text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-cyan-400 hover:text-slate-950 transition-all"
                   >
                     <span>Live Site</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1689,7 +1726,7 @@ function ProjectDetailPage() {
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate('/systems')}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Systems Vault</span>
@@ -1697,7 +1734,7 @@ function ProjectDetailPage() {
           <span className="text-xs font-mono text-slate-400">/systems/{project.id}</span>
         </div>
 
-        <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 shadow-2xl border border-white/15 space-y-6">
+        <div className="rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-8 sm:p-10 shadow-2xl border border-indigo-400/25 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div
@@ -1715,7 +1752,7 @@ function ProjectDetailPage() {
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold flex items-center gap-2 transition-all shadow-lg shadow-blue-600/30"
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold flex items-center gap-2 transition-all shadow-lg shadow-cyan-500/30"
             >
               <Globe className="w-4 h-4" />
               <span>Open Live Production Build</span>
@@ -1723,13 +1760,13 @@ function ProjectDetailPage() {
             </a>
           </div>
 
-          <p className="text-slate-300 text-base leading-relaxed">{project.description}</p>
+          <p className="text-indigo-100/85 text-base leading-relaxed">{project.description}</p>
 
           <div className="flex flex-wrap gap-2 pt-2">
             {project.techStack.map((tech) => (
               <span
                 key={tech}
-                className="px-3 py-1 rounded-xl bg-white/10 text-xs font-mono text-slate-200"
+                className="px-3 py-1 rounded-xl bg-white/10 text-xs font-mono text-indigo-100"
               >
                 {tech}
               </span>
@@ -1738,7 +1775,7 @@ function ProjectDetailPage() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-xs">
+          <div className="p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-xs">
             <div className="text-xs font-mono uppercase text-rose-600 font-semibold">
               01. The Conversion Bottleneck
             </div>
@@ -1746,7 +1783,7 @@ function ProjectDetailPage() {
             <p className="text-sm text-slate-600 leading-relaxed">{project.challenge}</p>
           </div>
 
-          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-xs">
+          <div className="p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-xs">
             <div className="text-xs font-mono uppercase text-emerald-600 font-semibold">
               02. Engineered Architecture
             </div>
@@ -1755,7 +1792,7 @@ function ProjectDetailPage() {
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 space-y-4 shadow-xs">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 space-y-4 shadow-xs">
           <h3 className="text-lg font-bold text-slate-900">Key Engineered Modules</h3>
           <div className="grid sm:grid-cols-2 gap-3">
             {project.deliverables.map((item) => (
@@ -1775,7 +1812,7 @@ function ProjectDetailPage() {
             </div>
             <Link
               to={`/contact?system=${encodeURIComponent(project.title)}`}
-              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-blue-600/25 transition-all"
+              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-indigo-600/25 transition-all"
             >
               <span>Request Similar Build</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -1818,7 +1855,7 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
     <section className="relative py-12 md:py-16 px-6 min-h-[80vh]">
       <div className="max-w-6xl mx-auto space-y-16">
         <div>
-          <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+          <div className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
             /resources • Knowledge & Tools Vault
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -1833,17 +1870,17 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
           {RESOURCE_BLUEPRINTS.map((bp) => (
             <div
               key={bp.id}
-              className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-xs hover:border-blue-400 transition-all flex flex-col justify-between space-y-4"
+              className="p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-xs hover:border-indigo-400 transition-all flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
                     <FileCheck2 className="w-3.5 h-3.5" />
                     <span>{bp.badge}</span>
                   </div>
                   <button
                     onClick={() => copyBlueprint(bp)}
-                    className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
+                    className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-indigo-600 transition-colors cursor-pointer"
                     title="Copy Blueprint"
                   >
                     {copiedId === bp.id ? (
@@ -1860,7 +1897,7 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
               <div className="pt-3 border-t border-slate-100 space-y-1.5">
                 {bp.items.map((pt) => (
                   <div key={pt} className="text-xs text-slate-700 flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />
                     <span>{pt}</span>
                   </div>
                 ))}
@@ -1869,9 +1906,9 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
           ))}
         </div>
 
-        <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-10 shadow-[0_20px_60px_rgba(37,99,235,0.08)]">
+        <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-10 shadow-[0_20px_60px_rgba(79,70,229,0.09)]">
           <div className="max-w-2xl mb-8">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
               <Calculator className="w-3.5 h-3.5" />
               <span>Interactive Scope Configurator</span>
             </div>
@@ -1894,15 +1931,15 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
                       onClick={() => setSelectedTier(tier.id)}
                       className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                         selectedTier === tier.id
-                          ? 'border-blue-600 bg-gradient-to-r from-blue-50 to-indigo-50/60 shadow-xs'
-                          : 'border-slate-200 hover:border-blue-300 bg-white'
+                          ? 'border-indigo-600 bg-gradient-to-r from-blue-50 to-indigo-50/70 shadow-xs'
+                          : 'border-slate-200 hover:border-indigo-300 bg-white'
                       }`}
                     >
                       <div>
                         <div className="font-bold text-sm text-slate-900">{tier.name}</div>
                         <div className="text-xs text-slate-500">Delivery: {tier.days}</div>
                       </div>
-                      <div className="font-mono font-bold text-sm text-blue-600">
+                      <div className="font-mono font-bold text-sm text-indigo-600">
                         ${tier.price.toLocaleString()}
                       </div>
                     </button>
@@ -1946,15 +1983,15 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
               </div>
             </div>
 
-            <div className="md:col-span-5 rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-7 space-y-5 shadow-xl border border-white/10">
+            <div className="md:col-span-5 rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-7 space-y-5 shadow-xl border border-indigo-400/25">
               <div className="text-xs font-mono uppercase text-cyan-400">
                 Estimated Investment
               </div>
               <div className="text-4xl font-extrabold tracking-tight text-white">
                 ${totalEstimate.toLocaleString()}
-                <span className="text-sm font-normal text-slate-400"> USD</span>
+                <span className="text-sm font-normal text-indigo-200"> USD</span>
               </div>
-              <div className="text-xs text-slate-300 space-y-2 pt-3 border-t border-white/10">
+              <div className="text-xs text-indigo-100/80 space-y-2 pt-3 border-t border-white/10">
                 <div>• Core: {currentTier.name}</div>
                 <div>• Timeline: {currentTier.days}</div>
                 <div>• Active Modules: {selectedAddons.length} selected</div>
@@ -1964,7 +2001,7 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
                   `${currentTier.name} ($${totalEstimate.toLocaleString()})`
                 )}`}
                 onClick={() => onNotify('Custom scope locked into inquiry form')}
-                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/30"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/30"
               >
                 <span>Lock In This Scope</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -1983,7 +2020,7 @@ function ArchitecturePage() {
     <section className="py-12 md:py-16 px-6 min-h-[80vh]">
       <div className="max-w-6xl mx-auto space-y-12">
         <div>
-          <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+          <div className="text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
             /architecture • How I Build
           </div>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
@@ -2006,7 +2043,7 @@ function ArchitecturePage() {
               icon: <Code2 className="w-5 h-5 text-indigo-600" />,
               step: '02',
               title: 'Kinetic 3D Frontend',
-              desc: 'Engineered in React & TypeScript with spatial 3D visuals, multi-page routing, and sub-second mobile load speeds.',
+              desc: 'Engineered in React & TypeScript with spatial 3D Canvas visuals, multi-page routing, and sub-second mobile load speeds.',
             },
             {
               icon: <Zap className="w-5 h-5 text-emerald-600" />,
@@ -2017,10 +2054,10 @@ function ArchitecturePage() {
           ].map((item) => (
             <div
               key={item.step}
-              className="p-7 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-xs hover:border-blue-400 transition-all space-y-3"
+              className="p-7 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-xs hover:border-indigo-400 transition-all space-y-3"
             >
               <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-2xl bg-indigo-50 flex items-center justify-center">
                   {item.icon}
                 </div>
                 <span className="font-mono text-xs text-slate-400">STEP {item.step}</span>
@@ -2031,14 +2068,14 @@ function ArchitecturePage() {
           ))}
         </div>
 
-        <div className="rounded-3xl bg-gradient-to-r from-[#0F1117] via-[#131826] to-[#0F172A] text-white p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-white/15 shadow-xl">
+        <div className="rounded-3xl bg-gradient-to-r from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-indigo-400/25 shadow-xl">
           <div>
             <div className="text-xs font-mono text-emerald-400 mb-1">READY TO DEPLOY?</div>
             <h3 className="text-xl font-bold">Let’s architect your client acquisition system.</h3>
           </div>
           <Link
             to="/contact"
-            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold inline-flex items-center gap-2 shrink-0 shadow-lg shadow-blue-600/30"
+            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-sm font-semibold inline-flex items-center gap-2 shrink-0 shadow-lg shadow-cyan-500/30"
           >
             <span>Start Your Project</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -2095,14 +2132,14 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
 
   return (
     <section className="py-12 md:py-16 px-6 min-h-[80vh]">
-      <div className="max-w-2xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 shadow-2xl border border-white/15">
+      <div className="max-w-2xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-8 sm:p-10 shadow-2xl border border-indigo-400/25">
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400 mb-2">
             <ShieldCheck className="w-4 h-4" />
             <span>DIRECT FOUNDER INQUIRY</span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Start Your Project</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-indigo-200/80 mt-1">
             Share your business goals and I will respond with a tailored build roadmap within 24 hours.
           </p>
         </div>
@@ -2111,7 +2148,7 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
           <div className="p-6 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-center space-y-3">
             <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
             <h3 className="text-lg font-bold text-white">Inquiry Received</h3>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-indigo-100">
               Thank you, {formData.name}. Your project scope has been routed directly to Durjoy’s inbox.
             </p>
             <Link
@@ -2125,35 +2162,35 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5">Full Name</label>
+                <label className="block text-xs text-indigo-200 mb-1.5">Full Name</label>
                 <input
                   required
                   type="text"
                   placeholder="Alex Morgan"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
+                  className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
               <div>
-                <label className="block text-xs text-slate-400 mb-1.5">Work Email</label>
+                <label className="block text-xs text-indigo-200 mb-1.5">Work Email</label>
                 <input
                   required
                   type="email"
                   placeholder="alex@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
+                  className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1.5">Industry / Business Type</label>
+              <label className="block text-xs text-indigo-200 mb-1.5">Industry / Business Type</label>
               <select
                 value={formData.businessType}
                 onChange={(e) => setFormData({ ...formData, businessType: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-[#161B29] border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
+                className="w-full px-4 py-3 rounded-xl bg-[#1E1B4B] border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
               >
                 <option>B2B / AI Agency</option>
                 <option>Real Estate & Architecture</option>
@@ -2164,21 +2201,21 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
             </div>
 
             <div>
-              <label className="block text-xs text-slate-400 mb-1.5">Project Goals</label>
+              <label className="block text-xs text-indigo-200 mb-1.5">Project Goals</label>
               <textarea
                 required
                 rows={4}
                 placeholder="Tell me about the website or lead system you want to build..."
                 value={formData.details}
                 onChange={(e) => setFormData({ ...formData, details: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
+                className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/15 text-sm text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/30 cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-cyan-500/30 cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -2247,26 +2284,24 @@ export default function App() {
       <ProjectQuickDrawer project={drawerProject} onClose={() => setDrawerProject(null)} />
       <ToastBanner message={toastMsg} onClose={() => setToastMsg(null)} />
 
-      <div className="min-h-screen bg-[#F5F7FB] text-slate-900 selection:bg-blue-600 selection:text-white font-sans antialiased pb-16 md:pb-0 relative overflow-x-hidden">
-        {/* Ambient Aurora Mesh Lighting Background */}
+      <div className="min-h-screen bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFC] to-[#ECFEFF] text-slate-900 selection:bg-indigo-600 selection:text-white font-sans antialiased pb-16 md:pb-0 relative overflow-x-hidden">
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-blue-400/25 blur-[120px] animate-pulse" />
-          <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-indigo-400/20 blur-[120px]" />
-          <div className="absolute bottom-0 left-1/4 w-[500px] h-[420px] rounded-full bg-cyan-300/25 blur-[120px]" />
+          <div className="absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-indigo-400/25 blur-[130px] animate-pulse" />
+          <div className="absolute top-1/3 -right-32 w-[520px] h-[520px] rounded-full bg-cyan-400/25 blur-[130px]" />
+          <div className="absolute bottom-0 left-1/4 w-[540px] h-[440px] rounded-full bg-blue-400/20 blur-[130px]" />
           <div
-            className="absolute inset-0 opacity-[0.42]"
+            className="absolute inset-0 opacity-[0.45]"
             style={{
-              backgroundImage: 'radial-gradient(#CBD5E1 1px, transparent 1px)',
+              backgroundImage: 'radial-gradient(#94A3B8 1px, transparent 1px)',
               backgroundSize: '28px 28px',
             }}
           />
         </div>
 
-        {/* Floating Frosted Glass Header */}
         <header className="sticky top-0 z-40 pt-3 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto px-5 h-16 rounded-2xl backdrop-blur-xl bg-white/85 border border-white/80 shadow-[0_8px_30px_rgba(15,23,42,0.07)] flex items-center justify-between">
+          <div className="max-w-6xl mx-auto px-5 h-16 rounded-2xl backdrop-blur-xl bg-white/85 border border-white/90 shadow-[0_8px_30px_rgba(79,70,229,0.08)] flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-lg">
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">
+              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 via-indigo-600 to-cyan-500 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">
                 D
               </span>
               <span className="text-slate-900">
@@ -2274,7 +2309,7 @@ export default function App() {
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200/60 text-xs font-semibold">
+            <nav className="hidden md:flex items-center gap-1.5 bg-indigo-50/80 p-1 rounded-full border border-indigo-100 text-xs font-semibold">
               {[
                 { to: '/', label: 'Home' },
                 { to: '/systems', label: 'Systems' },
@@ -2288,7 +2323,7 @@ export default function App() {
                   className={({ isActive }) =>
                     `px-4 py-1.5 rounded-full transition-all ${
                       isActive
-                        ? 'bg-white text-blue-600 shadow-xs'
+                        ? 'bg-white text-indigo-600 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`
                   }
@@ -2301,10 +2336,10 @@ export default function App() {
             <div className="flex items-center gap-2.5">
               <button
                 onClick={() => setCmdOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-blue-50 border border-slate-200/80 text-xs text-slate-600 hover:text-blue-600 transition-all cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/80 text-xs text-slate-700 hover:text-indigo-700 transition-all cursor-pointer"
                 title="Open Command Search (Ctrl+K)"
               >
-                <Search className="w-3.5 h-3.5" />
+                <Search className="w-3.5 h-3.5 text-indigo-600" />
                 <span className="hidden lg:inline font-medium">Search</span>
                 <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-white text-[10px] font-mono shadow-2xs">
                   Ctrl K
@@ -2320,7 +2355,7 @@ export default function App() {
 
               <Link
                 to="/contact"
-                className="px-4 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold hover:shadow-md hover:shadow-blue-600/25 transition-all"
+                className="px-4 py-2 rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white text-xs font-semibold hover:shadow-md hover:shadow-indigo-600/25 transition-all"
               >
                 Start a Project
               </Link>
@@ -2328,7 +2363,6 @@ export default function App() {
           </div>
         </header>
 
-        {/* Multi-Page Route Outlet */}
         <main className="relative">
           <Routes>
             <Route
@@ -2352,8 +2386,7 @@ export default function App() {
           </Routes>
         </main>
 
-        {/* Mobile App-Style Bottom Navigation Bar */}
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 grid grid-cols-5 h-16">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-indigo-100 grid grid-cols-5 h-16">
           {[
             { to: '/', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
             { to: '/systems', label: 'Systems', icon: <FolderKanban className="w-4 h-4" /> },
@@ -2366,7 +2399,7 @@ export default function App() {
               end={tab.to === '/'}
               className={({ isActive }) =>
                 `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
-                  isActive ? 'text-blue-600' : 'text-slate-500'
+                  isActive ? 'text-indigo-600' : 'text-slate-500'
                 }`
               }
             >
@@ -2376,15 +2409,14 @@ export default function App() {
           ))}
           <button
             onClick={() => setCmdOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600 cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer"
           >
             <Search className="w-4 h-4" />
             <span>Search</span>
           </button>
         </nav>
 
-        {/* Footer */}
-        <footer className="relative border-t border-slate-200/70 py-8 px-6 text-center text-xs text-slate-500">
+        <footer className="relative border-t border-indigo-100 py-8 px-6 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} Durjoy Das — Web & AI Systems Studio. Engineered with React & TypeScript.
         </footer>
       </div>
