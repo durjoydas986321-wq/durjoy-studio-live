@@ -57,6 +57,7 @@ interface Project {
   metrics: string;
   link: string;
   accent: string;
+  glow: string;
   icon: React.ReactNode;
 }
 
@@ -81,8 +82,9 @@ const PROJECTS: Project[] = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Web3Forms API'],
     metrics: 'Interactive ROI Estimator • Live Lead Capture',
     link: 'https://vanguard-ai-b2b-agen-ifi7.bolt.host',
-    accent: 'from-blue-500/20 to-cyan-500/20 border-blue-500/30',
-    icon: <Bot className="w-5 h-5 text-cyan-400" />,
+    accent: 'from-blue-500/25 via-cyan-400/20 to-indigo-500/25 border-cyan-400/40',
+    glow: 'hover:shadow-[0_20px_50px_rgba(6,182,212,0.22)]',
+    icon: <Bot className="w-5 h-5 text-cyan-300" />,
   },
   {
     id: 'aurelia',
@@ -104,8 +106,9 @@ const PROJECTS: Project[] = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Lucide UI'],
     metrics: 'Live Yield Calculator • High-Net-Worth UX',
     link: 'https://aurelia-estates-webs-ei6m.bolt.host',
-    accent: 'from-amber-500/20 to-orange-500/20 border-amber-500/30',
-    icon: <Building2 className="w-5 h-5 text-amber-400" />,
+    accent: 'from-amber-500/25 via-orange-400/20 to-yellow-500/25 border-amber-400/40',
+    glow: 'hover:shadow-[0_20px_50px_rgba(245,158,11,0.22)]',
+    icon: <Building2 className="w-5 h-5 text-amber-300" />,
   },
   {
     id: 'manhattan',
@@ -127,8 +130,9 @@ const PROJECTS: Project[] = [
     techStack: ['React', 'TypeScript', 'Tailwind CSS', 'Responsive UI'],
     metrics: 'Conversion-First Booking • Mobile Optimized',
     link: 'https://luxury-dental-clinic-imax.bolt.host',
-    accent: 'from-emerald-500/20 to-teal-500/20 border-emerald-500/30',
-    icon: <Stethoscope className="w-5 h-5 text-emerald-400" />,
+    accent: 'from-emerald-500/25 via-teal-400/20 to-cyan-500/25 border-emerald-400/40',
+    glow: 'hover:shadow-[0_20px_50px_rgba(16,185,129,0.22)]',
+    icon: <Stethoscope className="w-5 h-5 text-emerald-300" />,
   },
 ];
 
@@ -190,8 +194,8 @@ function ToastBanner({ message, onClose }: { message: string | null; onClose: ()
   if (!message) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#111113] text-white text-xs font-medium shadow-2xl border border-white/15">
-      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#0F1117]/90 backdrop-blur-xl text-white text-xs font-medium shadow-[0_16px_40px_rgba(37,99,235,0.28)] border border-blue-400/30 animate-bounce">
+      <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
       <span>{message}</span>
       <button onClick={onClose} className="text-neutral-400 hover:text-white cursor-pointer">
         <X className="w-3.5 h-3.5" />
@@ -200,7 +204,7 @@ function ToastBanner({ message, onClose }: { message: string | null; onClose: ()
   );
 }
 
-/* -------------------- 1. GLOBAL COMMAND PALETTE (CTRL+K) -------------------- */
+/* -------------------- 1. APPLE-GRADE GLASS COMMAND PALETTE (CTRL+K) -------------------- */
 function CommandPalette({
   open,
   onClose,
@@ -231,9 +235,9 @@ function CommandPalette({
     },
     {
       group: 'Navigation',
-      label: 'Open Systems Vault (All Builds)',
+      label: 'Open Systems Vault (All Live Builds)',
       hint: '/systems',
-      icon: <FolderKanban className="w-4 h-4 text-blue-600" />,
+      icon: <FolderKanban className="w-4 h-4 text-indigo-600" />,
       action: () => navigate('/systems'),
     },
     {
@@ -252,15 +256,15 @@ function CommandPalette({
     },
     {
       group: 'Navigation',
-      label: 'Start a Project / Contact Durjoy',
+      label: 'Start a Project / Direct Inquiry',
       hint: '/contact',
       icon: <Send className="w-4 h-4 text-blue-600" />,
       action: () => navigate('/contact'),
     },
     ...PROJECTS.map((p) => ({
-      group: 'Live Systems (Quick Preview)',
+      group: 'Live Systems (Slide-Over Preview)',
       label: `Inspect ${p.title} — ${p.category}`,
-      hint: 'Quick Drawer',
+      hint: 'Quick View',
       icon: <Eye className="w-4 h-4 text-cyan-600" />,
       action: () => onSelectProject(p),
     })),
@@ -284,34 +288,36 @@ function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-start justify-center pt-20 px-4"
+      className="fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 px-4 transition-all"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-2xl bg-white border border-black/15 shadow-2xl overflow-hidden"
+        className="w-full max-w-xl rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/60 shadow-[0_30px_90px_rgba(15,23,42,0.35)] overflow-hidden ring-1 ring-blue-500/20"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-black/10">
-          <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/60 via-white to-indigo-50/60">
+          <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+            <Search className="w-4 h-4" />
+          </div>
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search systems, calculators, architecture, or actions..."
-            className="w-full text-sm text-[#111113] placeholder:text-neutral-400 focus:outline-none"
+            placeholder="Type a command or search systems, ROI tools, architecture..."
+            className="w-full text-sm font-medium text-slate-900 bg-transparent placeholder:text-slate-400 focus:outline-none"
           />
           <button
             onClick={onClose}
-            className="px-2 py-0.5 rounded bg-neutral-100 text-[11px] font-mono text-neutral-500 hover:text-black cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-mono text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             ESC
           </button>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+        <div className="max-h-80 overflow-y-auto p-2.5 space-y-1">
           {filtered.length === 0 ? (
-            <div className="py-8 text-center text-xs text-neutral-400">
+            <div className="py-10 text-center text-xs text-slate-400">
               No matching commands found for "{query}"
             </div>
           ) : (
@@ -322,20 +328,20 @@ function CommandPalette({
                   item.action();
                   onClose();
                 }}
-                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-blue-50/80 text-left transition-colors group cursor-pointer"
+                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50/70 text-left transition-all group cursor-pointer"
               >
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-white flex items-center justify-center">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-white group-hover:shadow-sm flex items-center justify-center transition-all">
                     {item.icon}
                   </div>
                   <div>
-                    <div className="text-sm font-medium text-[#111113] group-hover:text-blue-600">
+                    <div className="text-sm font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
                       {item.label}
                     </div>
-                    <div className="text-[11px] text-neutral-400">{item.group}</div>
+                    <div className="text-[11px] text-slate-400">{item.group}</div>
                   </div>
                 </div>
-                <span className="text-[11px] font-mono text-neutral-400 group-hover:text-blue-600">
+                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100/80 text-slate-500 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                   {item.hint}
                 </span>
               </button>
@@ -343,16 +349,19 @@ function CommandPalette({
           )}
         </div>
 
-        <div className="px-4 py-2.5 bg-[#FAF9F6] border-t border-black/10 flex items-center justify-between text-[11px] text-neutral-500 font-mono">
-          <span>Durjoy Studio Command Engine</span>
-          <span>Press Ctrl+K anytime</span>
+        <div className="px-5 py-3 bg-slate-50/90 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500 font-mono">
+          <span className="flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            Durjoy Spotlight Search
+          </span>
+          <span>Press Ctrl+K anywhere</span>
         </div>
       </div>
     </div>
   );
 }
 
-/* -------------------- 3. SLIDE-OVER QUICK PREVIEW DRAWER -------------------- */
+/* -------------------- 3. SLIDE-OVER GLASS PREVIEW DRAWER -------------------- */
 function ProjectQuickDrawer({
   project,
   onClose,
@@ -364,52 +373,61 @@ function ProjectQuickDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex justify-end"
+      className="fixed inset-0 z-[60] bg-slate-950/50 backdrop-blur-md flex justify-end transition-opacity"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white h-full shadow-2xl border-l border-black/10 flex flex-col justify-between overflow-y-auto"
+        className="w-full max-w-lg bg-white/95 backdrop-blur-2xl h-full shadow-[-20px_0_60px_rgba(15,23,42,0.25)] border-l border-white/60 flex flex-col justify-between overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6 sm:p-8 space-y-6">
-          <div className="flex items-center justify-between pb-4 border-b border-black/10">
-            <div className="flex items-center gap-2 text-xs font-mono text-blue-600 font-semibold">
+          <div className="flex items-center justify-between pb-4 border-b border-slate-200/80">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-xs font-mono text-blue-600 font-semibold">
               <Eye className="w-3.5 h-3.5" />
-              <span>QUICK SYSTEM INSPECTOR</span>
+              <span>LIVE SYSTEM INSPECTOR</span>
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <div className="flex items-center gap-3.5">
-            <div className="w-12 h-12 rounded-2xl bg-[#111113] flex items-center justify-center">
+          <div className="flex items-center gap-4">
+            <div
+              className={`w-14 h-14 rounded-2xl bg-[#0F1117] border border-white/10 shadow-lg flex items-center justify-center`}
+            >
               {project.icon}
             </div>
             <div>
-              <span className="text-xs font-mono text-neutral-500">{project.category}</span>
-              <h2 className="text-2xl font-bold text-[#111113]">{project.title}</h2>
+              <span className="text-xs font-mono text-blue-600 font-semibold">
+                {project.category}
+              </span>
+              <h2 className="text-2xl font-bold text-slate-900">{project.title}</h2>
             </div>
           </div>
 
-          <p className="text-sm text-neutral-600 leading-relaxed">{project.description}</p>
+          <p className="text-sm text-slate-600 leading-relaxed">{project.description}</p>
 
-          <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-black/10 space-y-2">
-            <div className="text-xs font-mono uppercase text-neutral-500">Engineered Solution</div>
-            <p className="text-xs text-neutral-700 leading-relaxed">{project.solution}</p>
+          <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-50 to-blue-50/50 border border-blue-100 space-y-2">
+            <div className="text-xs font-mono uppercase text-blue-600 font-semibold">
+              Engineered Architecture
+            </div>
+            <p className="text-xs text-slate-700 leading-relaxed">{project.solution}</p>
           </div>
 
           <div>
-            <div className="text-xs font-mono uppercase text-neutral-500 mb-2.5">
-              Included Modules
+            <div className="text-xs font-mono uppercase text-slate-500 mb-3">
+              Included Conversion Modules
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {project.deliverables.map((d) => (
-                <div key={d} className="flex items-center gap-2 text-xs font-medium text-neutral-800">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <div
+                  key={d}
+                  className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-50/80 border border-slate-200/60 text-xs font-medium text-slate-800"
+                >
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>{d}</span>
                 </div>
               ))}
@@ -420,7 +438,7 @@ function ProjectQuickDrawer({
             {project.techStack.map((t) => (
               <span
                 key={t}
-                className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-mono text-neutral-700"
+                className="px-3 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-mono"
               >
                 {t}
               </span>
@@ -428,11 +446,11 @@ function ProjectQuickDrawer({
           </div>
         </div>
 
-        <div className="p-6 border-t border-black/10 bg-[#FAF9F6] grid grid-cols-2 gap-3">
+        <div className="p-6 border-t border-slate-200/80 bg-slate-50/90 grid grid-cols-2 gap-3">
           <Link
             to={`/systems/${project.id}`}
             onClick={onClose}
-            className="py-3 px-4 rounded-xl bg-white border border-black/15 text-[#111113] font-semibold text-xs flex items-center justify-center gap-1.5 hover:border-black/40"
+            className="py-3.5 px-4 rounded-xl bg-white border border-slate-200 text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 hover:border-blue-500 hover:text-blue-600 transition-all shadow-xs"
           >
             <span>Full Case Study</span>
             <ChevronRight className="w-4 h-4" />
@@ -441,7 +459,7 @@ function ProjectQuickDrawer({
             href={project.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="py-3 px-4 rounded-xl bg-[#111113] text-white font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-blue-600 transition-colors"
+            className="py-3.5 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold text-xs flex items-center justify-center gap-1.5 hover:shadow-lg hover:shadow-blue-500/30 transition-all"
           >
             <span>Launch Live App</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -457,34 +475,36 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
   const [monthlyVisitors, setMonthlyVisitors] = useState<number>(2500);
   const [avgClientValue, setAvgClientValue] = useState<number>(1200);
 
-  // Typical static site converts ~0.8%, interactive ROI system converts ~2.6%
   const currentLeads = Math.round(monthlyVisitors * 0.008);
   const upgradedLeads = Math.round(monthlyVisitors * 0.026);
   const extraMonthlyRevenue = Math.max(0, (upgradedLeads - currentLeads) * avgClientValue);
 
   return (
-    <div className="rounded-3xl bg-white border border-black/10 p-6 sm:p-8 shadow-sm">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-black/10">
+    <div className="relative rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_20px_60px_rgba(37,99,235,0.08)] ring-1 ring-slate-900/5 overflow-hidden">
+      {/* Subtle Ambient Corner Glow */}
+      <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
+
+      <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
             <Sliders className="w-3.5 h-3.5" />
-            <span>Interactive Sandbox — Test It Live</span>
+            <span>Interactive Sandbox — Drag Sliders</span>
           </div>
-          <h2 className="text-2xl font-bold tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
             Conversion Lift & Revenue Simulator
           </h2>
         </div>
-        <span className="text-xs font-mono px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 self-start">
-          Real-Time Calculation Engine
+        <span className="text-xs font-mono px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/70 text-emerald-700 self-start">
+          ● Real-Time Calculation Engine
         </span>
       </div>
 
-      <div className="grid md:grid-cols-12 gap-8 pt-6 items-center">
-        <div className="md:col-span-7 space-y-6">
-          <div>
-            <div className="flex justify-between text-sm font-medium mb-2">
-              <span className="text-neutral-600">Monthly Website Visitors</span>
-              <span className="font-mono font-bold text-[#111113]">
+      <div className="relative grid md:grid-cols-12 gap-8 pt-7 items-center">
+        <div className="md:col-span-7 space-y-7">
+          <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/60">
+            <div className="flex justify-between text-sm font-semibold mb-3">
+              <span className="text-slate-600">Monthly Website Visitors</span>
+              <span className="font-mono text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-lg">
                 {monthlyVisitors.toLocaleString()} visits/mo
               </span>
             </div>
@@ -495,14 +515,14 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
               step={500}
               value={monthlyVisitors}
               onChange={(e) => setMonthlyVisitors(Number(e.target.value))}
-              className="w-full accent-blue-600 cursor-pointer"
+              className="w-full h-2 bg-slate-200 rounded-lg accent-blue-600 cursor-pointer"
             />
           </div>
 
-          <div>
-            <div className="flex justify-between text-sm font-medium mb-2">
-              <span className="text-neutral-600">Average Client / Treatment Value</span>
-              <span className="font-mono font-bold text-[#111113]">
+          <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/60">
+            <div className="flex justify-between text-sm font-semibold mb-3">
+              <span className="text-slate-600">Average Client / Treatment Value</span>
+              <span className="font-mono text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-lg">
                 ${avgClientValue.toLocaleString()} USD
               </span>
             </div>
@@ -513,21 +533,23 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
               step={100}
               value={avgClientValue}
               onChange={(e) => setAvgClientValue(Number(e.target.value))}
-              className="w-full accent-blue-600 cursor-pointer"
+              className="w-full h-2 bg-slate-200 rounded-lg accent-indigo-600 cursor-pointer"
             />
           </div>
         </div>
 
-        <div className="md:col-span-5 rounded-2xl bg-[#111113] text-white p-6 space-y-4">
-          <div className="flex justify-between text-xs text-neutral-400 font-mono">
+        <div className="md:col-span-5 rounded-2xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0F172A] text-white p-6 sm:p-7 space-y-5 shadow-[0_20px_50px_rgba(15,23,42,0.3)] border border-white/10">
+          <div className="flex justify-between text-xs text-slate-400 font-mono pb-3 border-b border-white/10">
             <span>Static Site: ~{currentLeads} leads/mo</span>
-            <span className="text-emerald-400">Engineered: ~{upgradedLeads} leads/mo</span>
+            <span className="text-emerald-400 font-semibold">Engineered: ~{upgradedLeads} leads/mo</span>
           </div>
           <div>
-            <div className="text-xs text-neutral-400">Projected Monthly Pipeline Gain</div>
-            <div className="text-3xl font-bold text-emerald-400 mt-1">
+            <div className="text-xs text-slate-400 uppercase tracking-wider font-mono">
+              Projected Monthly Pipeline Gain
+            </div>
+            <div className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent mt-1.5">
               +${extraMonthlyRevenue.toLocaleString()}
-              <span className="text-xs font-normal text-neutral-400"> / mo</span>
+              <span className="text-xs font-normal text-slate-400"> / mo</span>
             </div>
           </div>
           <Link
@@ -535,7 +557,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
               `ROI Sandbox Projection (+$${extraMonthlyRevenue.toLocaleString()}/mo)`
             )}`}
             onClick={() => onNotify('Projection attached to project inquiry')}
-            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+            className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/25"
           >
             <span>Build This Calculator For My Site</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -572,78 +594,83 @@ function HomePage({
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-black/10 shadow-xs text-xs font-medium text-neutral-700">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-blue-200/70 shadow-xs text-xs font-semibold text-slate-800">
                 <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                 <span>Conversion-Engineered Web & AI Lead Platforms</span>
               </div>
 
               <button
                 onClick={onOpenCommand}
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111113] text-white text-xs font-mono hover:bg-blue-600 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0F1117] text-white text-xs font-mono hover:bg-blue-600 transition-all shadow-sm cursor-pointer"
               >
-                <Command className="w-3 h-3" />
+                <Command className="w-3 h-3 text-cyan-400" />
                 <span>Quick Search (Ctrl+K)</span>
               </button>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight leading-[1.08] text-[#111113]">
+            <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.06] text-slate-900">
               I Engineer High-Converting Websites &{' '}
-              <span className="text-blue-600">AI Lead Systems.</span>
+              <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent">
+                AI Lead Systems.
+              </span>
             </h1>
 
-            <p className="text-lg text-neutral-600 max-w-xl leading-relaxed">
+            <p className="text-lg text-slate-600 max-w-xl leading-relaxed">
               Turning static business websites into interactive revenue engines with custom ROI
-              calculators, multi-page app architecture, and sub-60-second automated lead routing.
+              calculators, glassmorphic app architecture, and sub-60-second automated lead routing.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Link
                 to="/systems"
-                className="px-6 py-3.5 rounded-xl bg-[#111113] text-white font-medium text-sm flex items-center gap-2 hover:bg-blue-600 transition-all shadow-md hover:-translate-y-0.5"
+                className="px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-semibold text-sm flex items-center gap-2 shadow-[0_14px_34px_rgba(37,99,235,0.32)] hover:shadow-[0_18px_40px_rgba(37,99,235,0.45)] hover:-translate-y-0.5 transition-all"
               >
-                <span>Open Systems Vault</span>
+                <span>Explore Systems Vault</span>
                 <ArrowUpRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/resources"
-                className="px-6 py-3.5 rounded-xl bg-white border border-black/15 text-[#111113] font-medium text-sm hover:border-black/40 transition-all"
+                className="px-7 py-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200 text-slate-900 font-semibold text-sm hover:border-blue-400 hover:bg-white transition-all shadow-xs"
               >
-                Explore Resources & Estimator
+                Resources & Estimator
               </Link>
             </div>
 
-            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-black/[0.08] max-w-lg">
+            <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-200/80 max-w-lg">
               <div>
-                <div className="text-2xl font-bold text-[#111113]">3+</div>
-                <div className="text-xs text-neutral-500">Live Industry Builds</div>
+                <div className="text-2xl font-extrabold text-slate-900">3+</div>
+                <div className="text-xs text-slate-500 font-medium">Live Industry Builds</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-[#111113]">&lt; 60s</div>
-                <div className="text-xs text-neutral-500">Automated Lead Routing</div>
+                <div className="text-2xl font-extrabold text-blue-600">&lt; 60s</div>
+                <div className="text-xs text-slate-500 font-medium">Automated Lead Routing</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-[#111113]">60 FPS</div>
-                <div className="text-xs text-neutral-500">App-Grade Architecture</div>
+                <div className="text-2xl font-extrabold text-emerald-600">60 FPS</div>
+                <div className="text-xs text-slate-500 font-medium">App-Grade Architecture</div>
               </div>
             </div>
           </div>
 
           {/* Right Animated Live Lead Engine Simulation */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl bg-[#111113] text-white p-6 shadow-2xl border border-white/10 relative overflow-hidden">
-              <div className="flex items-center justify-between pb-4 border-b border-white/10">
+            <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-7 shadow-[0_25px_70px_rgba(15,23,42,0.35)] border border-white/15 relative overflow-hidden">
+              {/* Glowing Orb Inside Card */}
+              <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
+
+              <div className="relative flex items-center justify-between pb-4 border-b border-white/10">
                 <div className="flex items-center gap-2">
                   <Activity className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-mono uppercase tracking-wider text-neutral-300">
+                  <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
                     Live Lead Engine Simulation
                   </span>
                 </div>
-                <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   ACTIVE • 60FPS
                 </span>
               </div>
 
-              <div className="py-6 space-y-3.5">
+              <div className="relative py-6 space-y-3.5">
                 {[
                   {
                     step: 0,
@@ -674,24 +701,24 @@ function HomePage({
                   return (
                     <div
                       key={node.step}
-                      className={`p-3.5 rounded-xl border transition-all duration-500 flex items-center justify-between ${
+                      className={`p-3.5 rounded-2xl border transition-all duration-500 flex items-center justify-between ${
                         isActive
-                          ? 'bg-blue-600/20 border-blue-400/60 scale-[1.02] shadow-lg shadow-blue-500/10'
-                          : 'bg-white/[0.03] border-white/10 opacity-65'
+                          ? 'bg-gradient-to-r from-blue-600/30 to-indigo-600/20 border-blue-400/70 scale-[1.02] shadow-[0_8px_25px_rgba(59,130,246,0.25)]'
+                          : 'bg-white/[0.04] border-white/10 opacity-65'
                       }`}
                     >
                       <div>
-                        <div className="text-sm font-medium flex items-center gap-2">
+                        <div className="text-sm font-semibold flex items-center gap-2">
                           <span
                             className={`w-2 h-2 rounded-full ${
-                              isActive ? 'bg-blue-400 animate-ping' : 'bg-neutral-600'
+                              isActive ? 'bg-cyan-400 animate-ping' : 'bg-slate-600'
                             }`}
                           />
                           {node.label}
                         </div>
-                        <div className="text-xs text-neutral-400 mt-0.5 pl-4">{node.sub}</div>
+                        <div className="text-xs text-slate-400 mt-0.5 pl-4">{node.sub}</div>
                       </div>
-                      <span className="text-[11px] font-mono px-2 py-1 rounded bg-white/5 text-blue-300 shrink-0">
+                      <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/10 text-cyan-300 shrink-0">
                         {node.badge}
                       </span>
                     </div>
@@ -699,7 +726,7 @@ function HomePage({
                 })}
               </div>
 
-              <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-neutral-400 font-mono">
+              <div className="relative pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
                 <span>STATUS: STREAMING</span>
                 <span className="text-emerald-400">READY FOR DEPLOYMENT</span>
               </div>
@@ -718,38 +745,40 @@ function HomePage({
       {/* App-Style Quick Directory & Quick Preview Cards */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-4">
-            <div className="text-xs font-mono uppercase tracking-wider text-neutral-500">
+          <div className="flex items-center justify-between mb-5">
+            <div className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
               Featured Production Systems — Click to Quick-Inspect
             </div>
             <Link to="/systems" className="text-xs font-semibold text-blue-600 hover:underline">
               View All Systems →
             </Link>
           </div>
-          <div className="grid md:grid-cols-3 gap-5">
+          <div className="grid md:grid-cols-3 gap-6">
             {PROJECTS.map((project) => (
               <div
                 key={project.id}
                 onClick={() => onQuickPreview(project)}
-                className="group p-6 rounded-2xl bg-white border border-black/10 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+                className={`group p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 hover:border-blue-500/60 shadow-sm ${project.glow} hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-[#111113] flex items-center justify-center">
+                    <div className="w-11 h-11 rounded-2xl bg-[#0F1117] flex items-center justify-center shadow-md">
                       {project.icon}
                     </div>
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-600">
+                    <span className="text-[11px] font-mono px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-medium">
                       {project.category}
                     </span>
                   </div>
-                  <h3 className="text-lg font-bold group-hover:text-blue-600 transition-colors">
+                  <h3 className="text-lg font-bold text-slate-900 group-hover:text-blue-600 transition-colors">
                     {project.title}
                   </h3>
-                  <p className="text-sm text-neutral-600 mt-1 line-clamp-2">{project.description}</p>
+                  <p className="text-sm text-slate-600 mt-1.5 line-clamp-2 leading-relaxed">
+                    {project.description}
+                  </p>
                 </div>
-                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                <div className="mt-5 pt-4 border-t border-slate-100 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
                   <Eye className="w-3.5 h-3.5" />
-                  <span>Quick Slide-Over Preview</span>
+                  <span>Open Glass Slide-Over Preview</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </div>
@@ -760,8 +789,10 @@ function HomePage({
 
       {/* 5. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
       <section className="px-6 pb-20">
-        <div className="max-w-6xl mx-auto rounded-3xl bg-[#111113] text-white p-8 sm:p-10 border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div className="space-y-3 max-w-2xl">
+        <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 border border-white/15 shadow-[0_25px_70px_rgba(15,23,42,0.3)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
+          <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
+
+          <div className="relative space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400">
               <Terminal className="w-4 h-4" />
               <span>ENGINEERED BY DURJOY DAS • SYSTEMS ARCHITECT</span>
@@ -769,7 +800,7 @@ function HomePage({
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               Built With Modern Full-Stack Discipline, Not Page Builders.
             </h2>
-            <p className="text-sm text-neutral-300 leading-relaxed">
+            <p className="text-sm text-slate-300 leading-relaxed">
               B.Tech Computer Science (Data Science) engineer specializing in conversion-first React & TypeScript interfaces, interactive financial calculators, and automated lead-capture workflows.
             </p>
             <div className="flex flex-wrap gap-2 pt-2">
@@ -777,7 +808,7 @@ function HomePage({
                 (skill) => (
                   <span
                     key={skill}
-                    className="px-3 py-1 rounded-lg bg-white/10 text-xs font-mono text-neutral-200"
+                    className="px-3 py-1 rounded-xl bg-white/10 border border-white/10 text-xs font-mono text-slate-200"
                   >
                     {skill}
                   </span>
@@ -786,19 +817,19 @@ function HomePage({
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+          <div className="relative flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
             <a
               href="https://github.com/durjoydas986321-wq"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-3 rounded-xl bg-white text-[#111113] text-xs font-semibold flex items-center justify-center gap-2 hover:bg-blue-500 hover:text-white transition-all"
+              className="px-6 py-3.5 rounded-2xl bg-white text-slate-900 text-xs font-bold flex items-center justify-center gap-2 hover:bg-blue-500 hover:text-white transition-all shadow-md"
             >
               <span>GitHub Profile (@durjoydas986321-wq)</span>
               <ArrowUpRight className="w-4 h-4" />
             </a>
             <Link
               to="/contact"
-              className="px-5 py-3 rounded-xl bg-blue-600 text-white text-xs font-semibold flex items-center justify-center gap-2 hover:bg-blue-500 transition-all"
+              className="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-bold flex items-center justify-center gap-2 hover:from-blue-500 hover:to-indigo-500 transition-all shadow-lg shadow-blue-600/30"
             >
               <span>Book Direct Engineering Call</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -827,10 +858,10 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
             <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
               /systems • Production Vault
             </div>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
               Client Systems & Live Builds
             </h1>
-            <p className="text-sm text-neutral-600 mt-2 max-w-xl">
+            <p className="text-sm text-slate-600 mt-2 max-w-xl">
               Open the quick slide-over inspector or dive into each project’s full architectural case study.
             </p>
           </div>
@@ -840,10 +871,10 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
               <button
                 key={cat}
                 onClick={() => setActiveFilter(cat)}
-                className={`px-4 py-2 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                   activeFilter === cat
-                    ? 'bg-[#111113] text-white shadow-xs'
-                    : 'bg-white border border-black/10 text-neutral-600 hover:border-black/30'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md shadow-blue-600/25'
+                    : 'bg-white/80 backdrop-blur-md border border-slate-200 text-slate-600 hover:border-blue-400'
                 }`}
               >
                 {cat}
@@ -856,31 +887,31 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
           {filteredProjects.map((project) => (
             <div
               key={project.id}
-              className="group rounded-2xl bg-[#111113] text-white p-6 flex flex-col justify-between border border-black/10 shadow-xl hover:-translate-y-1.5 transition-all duration-300"
+              className={`group rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 flex flex-col justify-between border border-white/15 shadow-xl ${project.glow} hover:-translate-y-2 transition-all duration-300`}
             >
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <div
-                    className={`w-11 h-11 rounded-xl bg-gradient-to-br ${project.accent} border flex items-center justify-center`}
+                    className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${project.accent} border flex items-center justify-center`}
                   >
                     {project.icon}
                   </div>
                   <button
                     onClick={() => onQuickPreview(project)}
-                    className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/10 hover:bg-blue-600 text-neutral-200 transition-colors cursor-pointer flex items-center gap-1"
+                    className="text-[11px] font-mono px-3 py-1.5 rounded-full bg-white/10 hover:bg-blue-600 text-slate-200 transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <Eye className="w-3 h-3" />
                     <span>Quick View</span>
                   </button>
                 </div>
 
-                <div className="text-xs text-neutral-400 font-medium mb-1">{project.tag}</div>
+                <div className="text-xs text-slate-400 font-medium mb-1">{project.tag}</div>
                 <Link to={`/systems/${project.id}`}>
-                  <h3 className="text-xl font-bold tracking-tight mb-3 group-hover:text-blue-400 transition-colors">
+                  <h3 className="text-xl font-bold tracking-tight mb-3 group-hover:text-cyan-300 transition-colors">
                     {project.title}
                   </h3>
                 </Link>
-                <p className="text-sm text-neutral-300 leading-relaxed mb-6">
+                <p className="text-sm text-slate-300 leading-relaxed mb-6">
                   {project.description}
                 </p>
               </div>
@@ -899,7 +930,7 @@ function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void 
                     href={project.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-white text-[#111113] font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-blue-500 hover:text-white transition-all"
+                    className="py-2.5 px-3 rounded-xl bg-white text-slate-900 font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-blue-500 hover:text-white transition-all"
                   >
                     <span>Live Site</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -926,7 +957,7 @@ function ProjectDetailPage() {
         <h2 className="text-2xl font-bold">System Not Found</h2>
         <Link
           to="/systems"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#111113] text-white text-sm font-medium"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Systems Vault</span>
@@ -941,24 +972,24 @@ function ProjectDetailPage() {
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate('/systems')}
-            className="inline-flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-[#111113] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-blue-600 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Systems Vault</span>
           </button>
-          <span className="text-xs font-mono text-neutral-400">/systems/{project.id}</span>
+          <span className="text-xs font-mono text-slate-400">/systems/{project.id}</span>
         </div>
 
-        <div className="rounded-3xl bg-[#111113] text-white p-8 sm:p-10 shadow-2xl border border-white/10 space-y-6">
+        <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 shadow-2xl border border-white/15 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3.5">
               <div
                 className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${project.accent} border flex items-center justify-center`}
               >
                 {project.icon}
               </div>
               <div>
-                <div className="text-xs font-mono text-blue-400 uppercase">{project.category}</div>
+                <div className="text-xs font-mono text-cyan-400 uppercase">{project.category}</div>
                 <h1 className="text-2xl sm:text-3xl font-bold">{project.title}</h1>
               </div>
             </div>
@@ -967,7 +998,7 @@ function ProjectDetailPage() {
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold flex items-center gap-2 transition-all"
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold flex items-center gap-2 transition-all shadow-lg shadow-blue-600/30"
             >
               <Globe className="w-4 h-4" />
               <span>Open Live Production Build</span>
@@ -975,13 +1006,13 @@ function ProjectDetailPage() {
             </a>
           </div>
 
-          <p className="text-neutral-300 text-base leading-relaxed">{project.description}</p>
+          <p className="text-slate-300 text-base leading-relaxed">{project.description}</p>
 
           <div className="flex flex-wrap gap-2 pt-2">
             {project.techStack.map((tech) => (
               <span
                 key={tech}
-                className="px-3 py-1 rounded-lg bg-white/10 text-xs font-mono text-neutral-200"
+                className="px-3 py-1 rounded-xl bg-white/10 text-xs font-mono text-slate-200"
               >
                 {tech}
               </span>
@@ -990,44 +1021,44 @@ function ProjectDetailPage() {
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="p-6 rounded-2xl bg-white border border-black/10 space-y-2">
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-xs">
             <div className="text-xs font-mono uppercase text-rose-600 font-semibold">
               01. The Conversion Bottleneck
             </div>
-            <h3 className="text-lg font-bold">Client Challenge</h3>
-            <p className="text-sm text-neutral-600 leading-relaxed">{project.challenge}</p>
+            <h3 className="text-lg font-bold text-slate-900">Client Challenge</h3>
+            <p className="text-sm text-slate-600 leading-relaxed">{project.challenge}</p>
           </div>
 
-          <div className="p-6 rounded-2xl bg-white border border-black/10 space-y-2">
+          <div className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 space-y-2 shadow-xs">
             <div className="text-xs font-mono uppercase text-emerald-600 font-semibold">
               02. Engineered Architecture
             </div>
-            <h3 className="text-lg font-bold">System Solution</h3>
-            <p className="text-sm text-neutral-600 leading-relaxed">{project.solution}</p>
+            <h3 className="text-lg font-bold text-slate-900">System Solution</h3>
+            <p className="text-sm text-slate-600 leading-relaxed">{project.solution}</p>
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 rounded-2xl bg-white border border-black/10 space-y-4">
-          <h3 className="text-lg font-bold">Key Engineered Modules</h3>
+        <div className="p-6 sm:p-8 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 space-y-4 shadow-xs">
+          <h3 className="text-lg font-bold text-slate-900">Key Engineered Modules</h3>
           <div className="grid sm:grid-cols-2 gap-3">
             {project.deliverables.map((item) => (
               <div
                 key={item}
-                className="flex items-center gap-2.5 p-3 rounded-xl bg-[#FAF9F6] border border-black/5 text-sm font-medium"
+                className="flex items-center gap-2.5 p-3.5 rounded-2xl bg-slate-50/90 border border-slate-200/60 text-sm font-medium text-slate-800"
               >
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
 
-          <div className="pt-4 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="text-sm text-neutral-600">
+          <div className="pt-4 border-t border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="text-sm text-slate-600">
               Want a similar conversion engine built for your business?
             </div>
             <Link
               to={`/contact?system=${encodeURIComponent(project.title)}`}
-              className="px-5 py-3 rounded-xl bg-[#111113] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:bg-blue-600 transition-all"
+              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-2 hover:shadow-lg hover:shadow-blue-600/25 transition-all"
             >
               <span>Request Similar Build</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -1073,10 +1104,10 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
           <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
             /resources • Knowledge & Tools Vault
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             Blueprints & Interactive Scope Estimator
           </h1>
-          <p className="text-sm text-neutral-600 mt-2 max-w-2xl">
+          <p className="text-sm text-slate-600 mt-2 max-w-2xl">
             Copy our system architecture blueprints or configure an exact build scope below.
           </p>
         </div>
@@ -1085,17 +1116,17 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
           {RESOURCE_BLUEPRINTS.map((bp) => (
             <div
               key={bp.id}
-              className="p-6 rounded-2xl bg-white border border-black/10 shadow-xs flex flex-col justify-between space-y-4"
+              className="p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-xs hover:border-blue-400 transition-all flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
                     <FileCheck2 className="w-3.5 h-3.5" />
                     <span>{bp.badge}</span>
                   </div>
                   <button
                     onClick={() => copyBlueprint(bp)}
-                    className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-black cursor-pointer"
+                    className="p-2 rounded-xl hover:bg-slate-100 text-slate-500 hover:text-blue-600 transition-colors cursor-pointer"
                     title="Copy Blueprint"
                   >
                     {copiedId === bp.id ? (
@@ -1105,13 +1136,13 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
                     )}
                   </button>
                 </div>
-                <h3 className="text-lg font-bold">{bp.title}</h3>
-                <p className="text-sm text-neutral-600 leading-relaxed">{bp.summary}</p>
+                <h3 className="text-lg font-bold text-slate-900">{bp.title}</h3>
+                <p className="text-sm text-slate-600 leading-relaxed">{bp.summary}</p>
               </div>
 
-              <div className="pt-3 border-t border-black/10 space-y-1.5">
+              <div className="pt-3 border-t border-slate-100 space-y-1.5">
                 {bp.items.map((pt) => (
-                  <div key={pt} className="text-xs text-neutral-700 flex items-center gap-2">
+                  <div key={pt} className="text-xs text-slate-700 flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
                     <span>{pt}</span>
                   </div>
@@ -1122,13 +1153,13 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
         </div>
 
         {/* Interactive Scope Configurator */}
-        <div className="rounded-3xl bg-white border border-black/10 p-6 sm:p-10 shadow-sm">
+        <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-10 shadow-[0_20px_60px_rgba(37,99,235,0.08)]">
           <div className="max-w-2xl mb-8">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
               <Calculator className="w-3.5 h-3.5" />
               <span>Interactive Scope Configurator</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               Configure Your System & Instant Estimate
             </h2>
           </div>
@@ -1136,7 +1167,7 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
           <div className="grid md:grid-cols-12 gap-8 items-start">
             <div className="md:col-span-7 space-y-6">
               <div>
-                <label className="block text-xs font-mono uppercase text-neutral-500 mb-3">
+                <label className="block text-xs font-mono uppercase text-slate-500 mb-3">
                   1. Select Core Architecture
                 </label>
                 <div className="space-y-2.5">
@@ -1145,17 +1176,17 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
                       key={tier.id}
                       type="button"
                       onClick={() => setSelectedTier(tier.id)}
-                      className={`w-full p-4 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                         selectedTier === tier.id
-                          ? 'border-blue-600 bg-blue-50/50 shadow-xs'
-                          : 'border-black/10 hover:border-black/30'
+                          ? 'border-blue-600 bg-gradient-to-r from-blue-50 to-indigo-50/60 shadow-xs'
+                          : 'border-slate-200 hover:border-blue-300 bg-white'
                       }`}
                     >
                       <div>
-                        <div className="font-semibold text-sm">{tier.name}</div>
-                        <div className="text-xs text-neutral-500">Delivery: {tier.days}</div>
+                        <div className="font-bold text-sm text-slate-900">{tier.name}</div>
+                        <div className="text-xs text-slate-500">Delivery: {tier.days}</div>
                       </div>
-                      <div className="font-mono font-bold text-sm">
+                      <div className="font-mono font-bold text-sm text-blue-600">
                         ${tier.price.toLocaleString()}
                       </div>
                     </button>
@@ -1164,7 +1195,7 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase text-neutral-500 mb-3">
+                <label className="block text-xs font-mono uppercase text-slate-500 mb-3">
                   2. Conversion & Automation Modules
                 </label>
                 <div className="space-y-2.5">
@@ -1175,21 +1206,23 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
                         key={addon.id}
                         type="button"
                         onClick={() => toggleAddon(addon.id)}
-                        className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                        className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
                           active
-                            ? 'border-emerald-600 bg-emerald-50/40'
-                            : 'border-black/10 hover:border-black/30'
+                            ? 'border-emerald-500 bg-emerald-50/60'
+                            : 'border-slate-200 hover:border-slate-300 bg-white'
                         }`}
                       >
                         <div className="flex items-center gap-3">
                           <CheckCircle2
                             className={`w-4 h-4 ${
-                              active ? 'text-emerald-600' : 'text-neutral-300'
+                              active ? 'text-emerald-600' : 'text-slate-300'
                             }`}
                           />
-                          <span className="text-sm font-medium">{addon.name}</span>
+                          <span className="text-sm font-semibold text-slate-800">{addon.name}</span>
                         </div>
-                        <span className="font-mono text-xs font-semibold">+${addon.price}</span>
+                        <span className="font-mono text-xs font-bold text-emerald-700">
+                          +${addon.price}
+                        </span>
                       </button>
                     );
                   })}
@@ -1197,15 +1230,15 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
               </div>
             </div>
 
-            <div className="md:col-span-5 rounded-2xl bg-[#FAF9F6] border border-black/10 p-6 space-y-5">
-              <div className="text-xs font-mono uppercase text-neutral-500">
+            <div className="md:col-span-5 rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-7 space-y-5 shadow-xl border border-white/10">
+              <div className="text-xs font-mono uppercase text-cyan-400">
                 Estimated Investment
               </div>
-              <div className="text-4xl font-bold tracking-tight text-[#111113]">
+              <div className="text-4xl font-extrabold tracking-tight text-white">
                 ${totalEstimate.toLocaleString()}
-                <span className="text-sm font-normal text-neutral-500"> USD</span>
+                <span className="text-sm font-normal text-slate-400"> USD</span>
               </div>
-              <div className="text-xs text-neutral-600 space-y-1.5 pt-2 border-t border-black/10">
+              <div className="text-xs text-slate-300 space-y-2 pt-3 border-t border-white/10">
                 <div>• Core: {currentTier.name}</div>
                 <div>• Timeline: {currentTier.days}</div>
                 <div>• Active Modules: {selectedAddons.length} selected</div>
@@ -1215,7 +1248,7 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
                   `${currentTier.name} ($${totalEstimate.toLocaleString()})`
                 )}`}
                 onClick={() => onNotify('Custom scope locked into inquiry form')}
-                className="w-full py-3.5 rounded-xl bg-blue-600 text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-sm"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/30"
               >
                 <span>Lock In This Scope</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -1237,10 +1270,10 @@ function ArchitecturePage() {
           <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
             /architecture • How I Build
           </div>
-          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900">
             3-Step Engineering Workflow
           </h1>
-          <p className="text-sm text-neutral-600 mt-2 max-w-xl">
+          <p className="text-sm text-slate-600 mt-2 max-w-xl">
             Every system is built like a dedicated web application—fast, deep-linked, and engineered to turn visitors into qualified leads.
           </p>
         </div>
@@ -1254,13 +1287,13 @@ function ArchitecturePage() {
               desc: 'We map your buyer journey, structure clear value propositions, and design interactive calculators that qualify leads automatically.',
             },
             {
-              icon: <Code2 className="w-5 h-5 text-blue-600" />,
+              icon: <Code2 className="w-5 h-5 text-indigo-600" />,
               step: '02',
               title: 'Kinetic Frontend Build',
               desc: 'Engineered in React & TypeScript with multi-page routing, crisp typography, and sub-second mobile load speeds.',
             },
             {
-              icon: <Zap className="w-5 h-5 text-blue-600" />,
+              icon: <Zap className="w-5 h-5 text-emerald-600" />,
               step: '03',
               title: 'Live Lead Integration',
               desc: 'Every form and calculator routes directly into your inbox and CRM with zero third-party bloat.',
@@ -1268,28 +1301,28 @@ function ArchitecturePage() {
           ].map((item) => (
             <div
               key={item.step}
-              className="p-6 rounded-2xl bg-white border border-black/10 shadow-xs space-y-3"
+              className="p-7 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 shadow-xs hover:border-blue-400 transition-all space-y-3"
             >
               <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                <div className="w-11 h-11 rounded-2xl bg-blue-50 flex items-center justify-center">
                   {item.icon}
                 </div>
-                <span className="font-mono text-xs text-neutral-400">STEP {item.step}</span>
+                <span className="font-mono text-xs text-slate-400">STEP {item.step}</span>
               </div>
-              <h3 className="text-lg font-bold">{item.title}</h3>
-              <p className="text-sm text-neutral-600 leading-relaxed">{item.desc}</p>
+              <h3 className="text-lg font-bold text-slate-900">{item.title}</h3>
+              <p className="text-sm text-slate-600 leading-relaxed">{item.desc}</p>
             </div>
           ))}
         </div>
 
-        <div className="rounded-2xl bg-[#111113] text-white p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="rounded-3xl bg-gradient-to-r from-[#0F1117] via-[#131826] to-[#0F172A] text-white p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border border-white/15 shadow-xl">
           <div>
             <div className="text-xs font-mono text-emerald-400 mb-1">READY TO DEPLOY?</div>
             <h3 className="text-xl font-bold">Let’s architect your client acquisition system.</h3>
           </div>
           <Link
             to="/contact"
-            className="px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold inline-flex items-center gap-2 shrink-0"
+            className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-sm font-semibold inline-flex items-center gap-2 shrink-0 shadow-lg shadow-blue-600/30"
           >
             <span>Start Your Project</span>
             <ArrowUpRight className="w-4 h-4" />
@@ -1346,14 +1379,14 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
 
   return (
     <section className="py-12 md:py-16 px-6 min-h-[80vh]">
-      <div className="max-w-2xl mx-auto rounded-3xl bg-[#111113] text-white p-8 sm:p-10 shadow-2xl">
+      <div className="max-w-2xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 shadow-2xl border border-white/15">
         <div className="mb-8">
           <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400 mb-2">
             <ShieldCheck className="w-4 h-4" />
             <span>DIRECT FOUNDER INQUIRY</span>
           </div>
           <h1 className="text-3xl font-bold tracking-tight">Start Your Project</h1>
-          <p className="text-sm text-neutral-400 mt-1">
+          <p className="text-sm text-slate-400 mt-1">
             Share your business goals and I will respond with a tailored build roadmap within 24 hours.
           </p>
         </div>
@@ -1362,12 +1395,12 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
           <div className="p-6 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-center space-y-3">
             <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
             <h3 className="text-lg font-bold text-white">Inquiry Received</h3>
-            <p className="text-sm text-neutral-300">
+            <p className="text-sm text-slate-300">
               Thank you, {formData.name}. Your project scope has been routed directly to Durjoy’s inbox.
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-[#111113] text-xs font-semibold mt-2"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white text-slate-900 text-xs font-semibold mt-2"
             >
               <span>Return Home</span>
             </Link>
@@ -1376,35 +1409,35 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs text-neutral-400 mb-1.5">Full Name</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Full Name</label>
                 <input
                   required
                   type="text"
                   placeholder="Alex Morgan"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
                 />
               </div>
               <div>
-                <label className="block text-xs text-neutral-400 mb-1.5">Work Email</label>
+                <label className="block text-xs text-slate-400 mb-1.5">Work Email</label>
                 <input
                   required
                   type="email"
                   placeholder="alex@company.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-500"
+                  className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs text-neutral-400 mb-1.5">Industry / Business Type</label>
+              <label className="block text-xs text-slate-400 mb-1.5">Industry / Business Type</label>
               <select
                 value={formData.businessType}
                 onChange={(e) => setFormData({ ...formData, businessType: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-[#1A1A1E] border border-white/15 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full px-4 py-3 rounded-xl bg-[#161B29] border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
               >
                 <option>B2B / AI Agency</option>
                 <option>Real Estate & Architecture</option>
@@ -1415,21 +1448,21 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
             </div>
 
             <div>
-              <label className="block text-xs text-neutral-400 mb-1.5">Project Goals</label>
+              <label className="block text-xs text-slate-400 mb-1.5">Project Goals</label>
               <textarea
                 required
                 rows={4}
                 placeholder="Tell me about the website or lead system you want to build..."
                 value={formData.details}
                 onChange={(e) => setFormData({ ...formData, details: e.target.value })}
-                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-400"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+              className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-600/30 cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -1457,7 +1490,6 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [istTime, setIstTime] = useState<string>('');
 
-  // Ctrl+K / Cmd+K global shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -1472,7 +1504,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Live IST Studio Clock
   useEffect(() => {
     const updateClock = () => {
       const formatted = new Intl.DateTimeFormat('en-IN', {
@@ -1500,30 +1531,35 @@ export default function App() {
       <ProjectQuickDrawer project={drawerProject} onClose={() => setDrawerProject(null)} />
       <ToastBanner message={toastMsg} onClose={() => setToastMsg(null)} />
 
-      <div className="min-h-screen bg-[#FAF9F6] text-[#111113] selection:bg-blue-600 selection:text-white font-sans antialiased pb-16 md:pb-0">
-        {/* Subtle architectural background grid */}
-        <div
-          className="fixed inset-0 pointer-events-none opacity-[0.35]"
-          style={{
-            backgroundImage:
-              'linear-gradient(to right, #E5E5E0 1px, transparent 1px), linear-gradient(to bottom, #E5E5E0 1px, transparent 1px)',
-            backgroundSize: '64px 64px',
-          }}
-        />
+      <div className="min-h-screen bg-[#F5F7FB] text-slate-900 selection:bg-blue-600 selection:text-white font-sans antialiased pb-16 md:pb-0 relative overflow-x-hidden">
+        {/* Ambient Aurora Mesh Lighting Background */}
+        <div className="fixed inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-blue-400/20 blur-[120px] animate-pulse" />
+          <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-indigo-400/20 blur-[120px]" />
+          <div className="absolute bottom-0 left-1/4 w-[500px] h-[420px] rounded-full bg-cyan-300/20 blur-[120px]" />
+          {/* Crisp Subtle Dot Matrix */}
+          <div
+            className="absolute inset-0 opacity-[0.4]"
+            style={{
+              backgroundImage: 'radial-gradient(#CBD5E1 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+        </div>
 
-        {/* Sticky Frosted Desktop & Top App Header */}
-        <header className="sticky top-0 z-40 backdrop-blur-md bg-[#FAF9F6]/85 border-b border-black/[0.07]">
-          <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-            <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-lg">
-              <span className="w-8 h-8 rounded-lg bg-[#111113] text-white flex items-center justify-center text-sm font-bold">
+        {/* Floating Frosted Glass Header */}
+        <header className="sticky top-0 z-40 pt-3 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto px-5 h-16 rounded-2xl backdrop-blur-xl bg-white/80 border border-white/80 shadow-[0_8px_30px_rgba(15,23,42,0.06)] flex items-center justify-between">
+            <Link to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-lg">
+              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">
                 D
               </span>
-              <span>
-                Durjoy<span className="text-neutral-400 font-normal"> — Systems Studio</span>
+              <span className="text-slate-900">
+                Durjoy<span className="text-slate-400 font-medium"> — Systems Studio</span>
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-7 text-sm font-medium">
+            <nav className="hidden md:flex items-center gap-1.5 bg-slate-100/80 p-1 rounded-full border border-slate-200/60 text-xs font-semibold">
               {[
                 { to: '/', label: 'Home' },
                 { to: '/systems', label: 'Systems' },
@@ -1535,10 +1571,10 @@ export default function App() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `transition-colors ${
+                    `px-4 py-1.5 rounded-full transition-all ${
                       isActive
-                        ? 'text-blue-600 font-semibold'
-                        : 'text-neutral-600 hover:text-[#111113]'
+                        ? 'bg-white text-blue-600 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
                     }`
                   }
                 >
@@ -1551,19 +1587,19 @@ export default function App() {
               {/* Command Palette Trigger */}
               <button
                 onClick={() => setCmdOpen(true)}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/15 text-xs text-neutral-600 hover:border-black/40 transition-colors cursor-pointer"
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-blue-50 border border-slate-200/80 text-xs text-slate-600 hover:text-blue-600 transition-all cursor-pointer"
                 title="Open Command Search (Ctrl+K)"
               >
                 <Search className="w-3.5 h-3.5" />
-                <span className="hidden lg:inline">Search</span>
-                <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-neutral-100 text-[10px] font-mono">
+                <span className="hidden lg:inline font-medium">Search</span>
+                <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-white text-[10px] font-mono shadow-2xs">
                   Ctrl K
                 </kbd>
               </button>
 
               {/* Live IST Time Badge */}
               {istTime && (
-                <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-mono">
+                <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-mono">
                   <Clock className="w-3 h-3" />
                   <span>IST {istTime}</span>
                 </div>
@@ -1571,7 +1607,7 @@ export default function App() {
 
               <Link
                 to="/contact"
-                className="px-4 py-2 rounded-full bg-[#111113] text-white text-sm font-medium hover:bg-blue-600 transition-all shadow-sm"
+                className="px-4 py-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs font-semibold hover:shadow-md hover:shadow-blue-600/25 transition-all"
               >
                 Start a Project
               </Link>
@@ -1604,7 +1640,7 @@ export default function App() {
         </main>
 
         {/* Mobile App-Style Bottom Navigation Bar */}
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-black/10 grid grid-cols-5 h-16">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/90 backdrop-blur-xl border-t border-slate-200/80 grid grid-cols-5 h-16">
           {[
             { to: '/', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
             { to: '/systems', label: 'Systems', icon: <FolderKanban className="w-4 h-4" /> },
@@ -1616,8 +1652,8 @@ export default function App() {
               to={tab.to}
               end={tab.to === '/'}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${
-                  isActive ? 'text-blue-600 font-semibold' : 'text-neutral-500'
+                `flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+                  isActive ? 'text-blue-600' : 'text-slate-500'
                 }`
               }
             >
@@ -1627,7 +1663,7 @@ export default function App() {
           ))}
           <button
             onClick={() => setCmdOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-neutral-500 hover:text-blue-600 cursor-pointer"
+            className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-blue-600 cursor-pointer"
           >
             <Search className="w-4 h-4" />
             <span>Search</span>
@@ -1635,7 +1671,7 @@ export default function App() {
         </nav>
 
         {/* Footer */}
-        <footer className="relative border-t border-black/[0.08] py-8 px-6 text-center text-xs text-neutral-500">
+        <footer className="relative border-t border-slate-200/70 py-8 px-6 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} Durjoy Das — Web & AI Systems Studio. Engineered with React & TypeScript.
         </footer>
       </div>
