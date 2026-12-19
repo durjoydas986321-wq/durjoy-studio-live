@@ -32,6 +32,16 @@ import {
   Cpu,
   Globe,
   FileCheck2,
+  Search,
+  Command,
+  X,
+  Sliders,
+  Eye,
+  Clock,
+  Terminal,
+  Copy,
+  Check,
+  ExternalLink,
 } from 'lucide-react';
 
 interface Project {
@@ -169,8 +179,383 @@ function ScrollToTop() {
   return null;
 }
 
+/* -------------------- GLOBAL TOAST NOTIFICATION -------------------- */
+function ToastBanner({ message, onClose }: { message: string | null; onClose: () => void }) {
+  useEffect(() => {
+    if (!message) return;
+    const t = setTimeout(onClose, 3200);
+    return () => clearTimeout(t);
+  }, [message, onClose]);
+
+  if (!message) return null;
+
+  return (
+    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3 rounded-2xl bg-[#111113] text-white text-xs font-medium shadow-2xl border border-white/15">
+      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+      <span>{message}</span>
+      <button onClick={onClose} className="text-neutral-400 hover:text-white cursor-pointer">
+        <X className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+}
+
+/* -------------------- 1. GLOBAL COMMAND PALETTE (CTRL+K) -------------------- */
+function CommandPalette({
+  open,
+  onClose,
+  onSelectProject,
+  onNotify,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSelectProject: (p: Project) => void;
+  onNotify: (msg: string) => void;
+}) {
+  const [query, setQuery] = useState('');
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (open) setQuery('');
+  }, [open]);
+
+  if (!open) return null;
+
+  const commands = [
+    {
+      group: 'Navigation',
+      label: 'Go to Studio Home',
+      hint: '/',
+      icon: <HomeIcon className="w-4 h-4 text-blue-600" />,
+      action: () => navigate('/'),
+    },
+    {
+      group: 'Navigation',
+      label: 'Open Systems Vault (All Builds)',
+      hint: '/systems',
+      icon: <FolderKanban className="w-4 h-4 text-blue-600" />,
+      action: () => navigate('/systems'),
+    },
+    {
+      group: 'Navigation',
+      label: 'Open Scope Estimator & Blueprints',
+      hint: '/resources',
+      icon: <Calculator className="w-4 h-4 text-emerald-600" />,
+      action: () => navigate('/resources'),
+    },
+    {
+      group: 'Navigation',
+      label: 'View Engineering Architecture',
+      hint: '/architecture',
+      icon: <Cpu className="w-4 h-4 text-amber-600" />,
+      action: () => navigate('/architecture'),
+    },
+    {
+      group: 'Navigation',
+      label: 'Start a Project / Contact Durjoy',
+      hint: '/contact',
+      icon: <Send className="w-4 h-4 text-blue-600" />,
+      action: () => navigate('/contact'),
+    },
+    ...PROJECTS.map((p) => ({
+      group: 'Live Systems (Quick Preview)',
+      label: `Inspect ${p.title} — ${p.category}`,
+      hint: 'Quick Drawer',
+      icon: <Eye className="w-4 h-4 text-cyan-600" />,
+      action: () => onSelectProject(p),
+    })),
+    {
+      group: 'Quick Actions',
+      label: 'Copy Studio Live URL to Clipboard',
+      hint: 'Copy Link',
+      icon: <Copy className="w-4 h-4 text-neutral-600" />,
+      action: () => {
+        navigator.clipboard?.writeText(window.location.origin);
+        onNotify('Studio URL copied to clipboard');
+      },
+    },
+  ];
+
+  const filtered = commands.filter(
+    (c) =>
+      c.label.toLowerCase().includes(query.toLowerCase()) ||
+      c.group.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-xs flex items-start justify-center pt-20 px-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-xl rounded-2xl bg-white border border-black/15 shadow-2xl overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-black/10">
+          <Search className="w-4 h-4 text-neutral-400 shrink-0" />
+          <input
+            autoFocus
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search systems, calculators, architecture, or actions..."
+            className="w-full text-sm text-[#111113] placeholder:text-neutral-400 focus:outline-none"
+          />
+          <button
+            onClick={onClose}
+            className="px-2 py-0.5 rounded bg-neutral-100 text-[11px] font-mono text-neutral-500 hover:text-black cursor-pointer"
+          >
+            ESC
+          </button>
+        </div>
+
+        <div className="max-h-80 overflow-y-auto p-2 space-y-1">
+          {filtered.length === 0 ? (
+            <div className="py-8 text-center text-xs text-neutral-400">
+              No matching commands found for "{query}"
+            </div>
+          ) : (
+            filtered.map((item, i) => (
+              <button
+                key={i}
+                onClick={() => {
+                  item.action();
+                  onClose();
+                }}
+                className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-blue-50/80 text-left transition-colors group cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-neutral-100 group-hover:bg-white flex items-center justify-center">
+                    {item.icon}
+                  </div>
+                  <div>
+                    <div className="text-sm font-medium text-[#111113] group-hover:text-blue-600">
+                      {item.label}
+                    </div>
+                    <div className="text-[11px] text-neutral-400">{item.group}</div>
+                  </div>
+                </div>
+                <span className="text-[11px] font-mono text-neutral-400 group-hover:text-blue-600">
+                  {item.hint}
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+
+        <div className="px-4 py-2.5 bg-[#FAF9F6] border-t border-black/10 flex items-center justify-between text-[11px] text-neutral-500 font-mono">
+          <span>Durjoy Studio Command Engine</span>
+          <span>Press Ctrl+K anytime</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- 3. SLIDE-OVER QUICK PREVIEW DRAWER -------------------- */
+function ProjectQuickDrawer({
+  project,
+  onClose,
+}: {
+  project: Project | null;
+  onClose: () => void;
+}) {
+  if (!project) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-xs flex justify-end"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-lg bg-white h-full shadow-2xl border-l border-black/10 flex flex-col justify-between overflow-y-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="p-6 sm:p-8 space-y-6">
+          <div className="flex items-center justify-between pb-4 border-b border-black/10">
+            <div className="flex items-center gap-2 text-xs font-mono text-blue-600 font-semibold">
+              <Eye className="w-3.5 h-3.5" />
+              <span>QUICK SYSTEM INSPECTOR</span>
+            </div>
+            <button
+              onClick={onClose}
+              className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center justify-center cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3.5">
+            <div className="w-12 h-12 rounded-2xl bg-[#111113] flex items-center justify-center">
+              {project.icon}
+            </div>
+            <div>
+              <span className="text-xs font-mono text-neutral-500">{project.category}</span>
+              <h2 className="text-2xl font-bold text-[#111113]">{project.title}</h2>
+            </div>
+          </div>
+
+          <p className="text-sm text-neutral-600 leading-relaxed">{project.description}</p>
+
+          <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-black/10 space-y-2">
+            <div className="text-xs font-mono uppercase text-neutral-500">Engineered Solution</div>
+            <p className="text-xs text-neutral-700 leading-relaxed">{project.solution}</p>
+          </div>
+
+          <div>
+            <div className="text-xs font-mono uppercase text-neutral-500 mb-2.5">
+              Included Modules
+            </div>
+            <div className="space-y-2">
+              {project.deliverables.map((d) => (
+                <div key={d} className="flex items-center gap-2 text-xs font-medium text-neutral-800">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{d}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {project.techStack.map((t) => (
+              <span
+                key={t}
+                className="px-2.5 py-1 rounded-md bg-neutral-100 text-[11px] font-mono text-neutral-700"
+              >
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        <div className="p-6 border-t border-black/10 bg-[#FAF9F6] grid grid-cols-2 gap-3">
+          <Link
+            to={`/systems/${project.id}`}
+            onClick={onClose}
+            className="py-3 px-4 rounded-xl bg-white border border-black/15 text-[#111113] font-semibold text-xs flex items-center justify-center gap-1.5 hover:border-black/40"
+          >
+            <span>Full Case Study</span>
+            <ChevronRight className="w-4 h-4" />
+          </Link>
+          <a
+            href={project.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-3 px-4 rounded-xl bg-[#111113] text-white font-semibold text-xs flex items-center justify-center gap-1.5 hover:bg-blue-600 transition-colors"
+          >
+            <span>Launch Live App</span>
+            <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- 2. LIVE INTERACTIVE ROI SANDBOX WIDGET -------------------- */
+function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
+  const [monthlyVisitors, setMonthlyVisitors] = useState<number>(2500);
+  const [avgClientValue, setAvgClientValue] = useState<number>(1200);
+
+  // Typical static site converts ~0.8%, interactive ROI system converts ~2.6%
+  const currentLeads = Math.round(monthlyVisitors * 0.008);
+  const upgradedLeads = Math.round(monthlyVisitors * 0.026);
+  const extraMonthlyRevenue = Math.max(0, (upgradedLeads - currentLeads) * avgClientValue);
+
+  return (
+    <div className="rounded-3xl bg-white border border-black/10 p-6 sm:p-8 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-black/10">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">
+            <Sliders className="w-3.5 h-3.5" />
+            <span>Interactive Sandbox — Test It Live</span>
+          </div>
+          <h2 className="text-2xl font-bold tracking-tight">
+            Conversion Lift & Revenue Simulator
+          </h2>
+        </div>
+        <span className="text-xs font-mono px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 self-start">
+          Real-Time Calculation Engine
+        </span>
+      </div>
+
+      <div className="grid md:grid-cols-12 gap-8 pt-6 items-center">
+        <div className="md:col-span-7 space-y-6">
+          <div>
+            <div className="flex justify-between text-sm font-medium mb-2">
+              <span className="text-neutral-600">Monthly Website Visitors</span>
+              <span className="font-mono font-bold text-[#111113]">
+                {monthlyVisitors.toLocaleString()} visits/mo
+              </span>
+            </div>
+            <input
+              type="range"
+              min={500}
+              max={15000}
+              step={500}
+              value={monthlyVisitors}
+              onChange={(e) => setMonthlyVisitors(Number(e.target.value))}
+              className="w-full accent-blue-600 cursor-pointer"
+            />
+          </div>
+
+          <div>
+            <div className="flex justify-between text-sm font-medium mb-2">
+              <span className="text-neutral-600">Average Client / Treatment Value</span>
+              <span className="font-mono font-bold text-[#111113]">
+                ${avgClientValue.toLocaleString()} USD
+              </span>
+            </div>
+            <input
+              type="range"
+              min={300}
+              max={5000}
+              step={100}
+              value={avgClientValue}
+              onChange={(e) => setAvgClientValue(Number(e.target.value))}
+              className="w-full accent-blue-600 cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div className="md:col-span-5 rounded-2xl bg-[#111113] text-white p-6 space-y-4">
+          <div className="flex justify-between text-xs text-neutral-400 font-mono">
+            <span>Static Site: ~{currentLeads} leads/mo</span>
+            <span className="text-emerald-400">Engineered: ~{upgradedLeads} leads/mo</span>
+          </div>
+          <div>
+            <div className="text-xs text-neutral-400">Projected Monthly Pipeline Gain</div>
+            <div className="text-3xl font-bold text-emerald-400 mt-1">
+              +${extraMonthlyRevenue.toLocaleString()}
+              <span className="text-xs font-normal text-neutral-400"> / mo</span>
+            </div>
+          </div>
+          <Link
+            to={`/contact?scope=${encodeURIComponent(
+              `ROI Sandbox Projection (+$${extraMonthlyRevenue.toLocaleString()}/mo)`
+            )}`}
+            onClick={() => onNotify('Projection attached to project inquiry')}
+            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all"
+          >
+            <span>Build This Calculator For My Site</span>
+            <ArrowUpRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /* -------------------- 1. HOME PAGE -------------------- */
-function HomePage() {
+function HomePage({
+  onOpenCommand,
+  onQuickPreview,
+  onNotify,
+}: {
+  onOpenCommand: () => void;
+  onQuickPreview: (p: Project) => void;
+  onNotify: (msg: string) => void;
+}) {
   const [pulseStep, setPulseStep] = useState<number>(0);
 
   useEffect(() => {
@@ -181,14 +566,24 @@ function HomePage() {
   }, []);
 
   return (
-    <div className="animate-fadeIn">
+    <div>
       {/* Split Kinetic Hero Section */}
       <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 px-6">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-black/10 shadow-xs text-xs font-medium text-neutral-700">
-              <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-              <span>Conversion-Engineered Web & AI Lead Platforms</span>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-black/10 shadow-xs text-xs font-medium text-neutral-700">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+                <span>Conversion-Engineered Web & AI Lead Platforms</span>
+              </div>
+
+              <button
+                onClick={onOpenCommand}
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#111113] text-white text-xs font-mono hover:bg-blue-600 transition-colors cursor-pointer"
+              >
+                <Command className="w-3 h-3" />
+                <span>Quick Search (Ctrl+K)</span>
+              </button>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-bold tracking-tight leading-[1.08] text-[#111113]">
@@ -227,8 +622,8 @@ function HomePage() {
                 <div className="text-xs text-neutral-500">Automated Lead Routing</div>
               </div>
               <div>
-                <div className="text-2xl font-bold text-[#111113]">100%</div>
-                <div className="text-xs text-neutral-500">Custom Engineered</div>
+                <div className="text-2xl font-bold text-[#111113]">60 FPS</div>
+                <div className="text-xs text-neutral-500">App-Grade Architecture</div>
               </div>
             </div>
           </div>
@@ -313,74 +708,100 @@ function HomePage() {
         </div>
       </section>
 
-      {/* App-Style Quick Directory Cards (Deep Navigation Entry Points) */}
-      <section className="px-6 pb-20">
+      {/* Live Interactive ROI Sandbox */}
+      <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
-          <div className="text-xs font-mono uppercase tracking-wider text-neutral-500 mb-4">
-            Studio Directory — Select a Workspace
+          <LiveRoiSandbox onNotify={onNotify} />
+        </div>
+      </section>
+
+      {/* App-Style Quick Directory & Quick Preview Cards */}
+      <section className="px-6 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center justify-between mb-4">
+            <div className="text-xs font-mono uppercase tracking-wider text-neutral-500">
+              Featured Production Systems — Click to Quick-Inspect
+            </div>
+            <Link to="/systems" className="text-xs font-semibold text-blue-600 hover:underline">
+              View All Systems →
+            </Link>
           </div>
           <div className="grid md:grid-cols-3 gap-5">
-            <Link
-              to="/systems"
-              className="group p-6 rounded-2xl bg-white border border-black/10 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
-                  <FolderKanban className="w-5 h-5" />
+            {PROJECTS.map((project) => (
+              <div
+                key={project.id}
+                onClick={() => onQuickPreview(project)}
+                className="group p-6 rounded-2xl bg-white border border-black/10 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col justify-between cursor-pointer"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-[#111113] flex items-center justify-center">
+                      {project.icon}
+                    </div>
+                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-neutral-100 text-neutral-600">
+                      {project.category}
+                    </span>
+                  </div>
+                  <h3 className="text-lg font-bold group-hover:text-blue-600 transition-colors">
+                    {project.title}
+                  </h3>
+                  <p className="text-sm text-neutral-600 mt-1 line-clamp-2">{project.description}</p>
                 </div>
-                <h3 className="text-lg font-bold group-hover:text-blue-600 transition-colors">
-                  Systems Vault (3 Builds)
-                </h3>
-                <p className="text-sm text-neutral-600 mt-1">
-                  Inspect live AI, Real Estate, and Healthcare builds with full case studies.
-                </p>
+                <div className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                  <Eye className="w-3.5 h-3.5" />
+                  <span>Quick Slide-Over Preview</span>
+                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </div>
               </div>
-              <div className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-blue-600">
-                <span>Enter Systems Vault</span>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-            <Link
-              to="/resources"
-              className="group p-6 rounded-2xl bg-white border border-black/10 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
-            >
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                  <BookOpen className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold group-hover:text-blue-600 transition-colors">
-                  Resources & Scope Calculator
-                </h3>
-                <p className="text-sm text-neutral-600 mt-1">
-                  Configure custom project pricing and read our conversion architecture blueprints.
-                </p>
-              </div>
-              <div className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-blue-600">
-                <span>Open Resources Storage</span>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </Link>
+      {/* 5. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
+      <section className="px-6 pb-20">
+        <div className="max-w-6xl mx-auto rounded-3xl bg-[#111113] text-white p-8 sm:p-10 border border-white/10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="space-y-3 max-w-2xl">
+            <div className="inline-flex items-center gap-2 text-xs font-mono text-emerald-400">
+              <Terminal className="w-4 h-4" />
+              <span>ENGINEERED BY DURJOY DAS • SYSTEMS ARCHITECT</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+              Built With Modern Full-Stack Discipline, Not Page Builders.
+            </h2>
+            <p className="text-sm text-neutral-300 leading-relaxed">
+              B.Tech Computer Science (Data Science) engineer specializing in conversion-first React & TypeScript interfaces, interactive financial calculators, and automated lead-capture workflows.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-2">
+              {['React 19', 'TypeScript', 'Tailwind CSS', 'Python', 'Web3Forms API', 'Vercel Edge'].map(
+                (skill) => (
+                  <span
+                    key={skill}
+                    className="px-3 py-1 rounded-lg bg-white/10 text-xs font-mono text-neutral-200"
+                  >
+                    {skill}
+                  </span>
+                )
+              )}
+            </div>
+          </div>
 
-            <Link
-              to="/architecture"
-              className="group p-6 rounded-2xl bg-white border border-black/10 hover:border-blue-600 shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+          <div className="flex flex-col sm:flex-row lg:flex-col gap-3 shrink-0">
+            <a
+              href="https://github.com/durjoydas986321-wq"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-5 py-3 rounded-xl bg-white text-[#111113] text-xs font-semibold flex items-center justify-center gap-2 hover:bg-blue-500 hover:text-white transition-all"
             >
-              <div>
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-                  <Cpu className="w-5 h-5" />
-                </div>
-                <h3 className="text-lg font-bold group-hover:text-blue-600 transition-colors">
-                  Engineering Architecture
-                </h3>
-                <p className="text-sm text-neutral-600 mt-1">
-                  See our 3-step build workflow, tech stack, and lead-routing infrastructure.
-                </p>
-              </div>
-              <div className="mt-5 inline-flex items-center gap-1 text-xs font-semibold text-blue-600">
-                <span>View Architecture</span>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </div>
+              <span>GitHub Profile (@durjoydas986321-wq)</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+            <Link
+              to="/contact"
+              className="px-5 py-3 rounded-xl bg-blue-600 text-white text-xs font-semibold flex items-center justify-center gap-2 hover:bg-blue-500 transition-all"
+            >
+              <span>Book Direct Engineering Call</span>
+              <ArrowUpRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
@@ -390,7 +811,7 @@ function HomePage() {
 }
 
 /* -------------------- 2. SYSTEMS VAULT PAGE (/systems) -------------------- */
-function SystemsPage() {
+function SystemsPage({ onQuickPreview }: { onQuickPreview: (p: Project) => void }) {
   const [activeFilter, setActiveFilter] = useState<string>('All');
 
   const filteredProjects =
@@ -410,7 +831,7 @@ function SystemsPage() {
               Client Systems & Live Builds
             </h1>
             <p className="text-sm text-neutral-600 mt-2 max-w-xl">
-              Select any system below to open its full architectural breakdown, deliverables, and live deployment.
+              Open the quick slide-over inspector or dive into each project’s full architectural case study.
             </p>
           </div>
 
@@ -444,9 +865,13 @@ function SystemsPage() {
                   >
                     {project.icon}
                   </div>
-                  <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/10 text-neutral-300">
-                    {project.category}
-                  </span>
+                  <button
+                    onClick={() => onQuickPreview(project)}
+                    className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-white/10 hover:bg-blue-600 text-neutral-200 transition-colors cursor-pointer flex items-center gap-1"
+                  >
+                    <Eye className="w-3 h-3" />
+                    <span>Quick View</span>
+                  </button>
                 </div>
 
                 <div className="text-xs text-neutral-400 font-medium mb-1">{project.tag}</div>
@@ -513,7 +938,6 @@ function ProjectDetailPage() {
   return (
     <section className="relative py-12 md:py-16 px-6 min-h-[80vh]">
       <div className="max-w-4xl mx-auto space-y-8">
-        {/* Top Breadcrumb Back Bar */}
         <div className="flex items-center justify-between">
           <button
             onClick={() => navigate('/systems')}
@@ -525,7 +949,6 @@ function ProjectDetailPage() {
           <span className="text-xs font-mono text-neutral-400">/systems/{project.id}</span>
         </div>
 
-        {/* Hero Header Card */}
         <div className="rounded-3xl bg-[#111113] text-white p-8 sm:p-10 shadow-2xl border border-white/10 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -566,7 +989,6 @@ function ProjectDetailPage() {
           </div>
         </div>
 
-        {/* Problem vs Engineered Solution */}
         <div className="grid md:grid-cols-2 gap-6">
           <div className="p-6 rounded-2xl bg-white border border-black/10 space-y-2">
             <div className="text-xs font-mono uppercase text-rose-600 font-semibold">
@@ -585,7 +1007,6 @@ function ProjectDetailPage() {
           </div>
         </div>
 
-        {/* Deliverables Box */}
         <div className="p-6 sm:p-8 rounded-2xl bg-white border border-black/10 space-y-4">
           <h3 className="text-lg font-bold">Key Engineered Modules</h3>
           <div className="grid sm:grid-cols-2 gap-3">
@@ -619,9 +1040,10 @@ function ProjectDetailPage() {
 }
 
 /* -------------------- 4. RESOURCES & ESTIMATOR HUB (/resources) -------------------- */
-function ResourcesPage() {
+function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
   const [selectedTier, setSelectedTier] = useState<string>('multipage');
   const [selectedAddons, setSelectedAddons] = useState<string[]>(['calc', 'crm']);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const toggleAddon = (id: string) => {
     setSelectedAddons((prev) =>
@@ -636,10 +1058,17 @@ function ResourcesPage() {
   }, 0);
   const totalEstimate = currentTier.price + addonsTotal;
 
+  const copyBlueprint = (bp: (typeof RESOURCE_BLUEPRINTS)[0]) => {
+    const text = `${bp.title}\n${bp.summary}\n• ${bp.items.join('\n• ')}`;
+    navigator.clipboard?.writeText(text);
+    setCopiedId(bp.id);
+    onNotify(`Copied "${bp.title}" checklist`);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
   return (
     <section className="relative py-12 md:py-16 px-6 min-h-[80vh]">
       <div className="max-w-6xl mx-auto space-y-16">
-        {/* Resources Storage Header */}
         <div>
           <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
             /resources • Knowledge & Tools Vault
@@ -648,11 +1077,10 @@ function ResourcesPage() {
             Blueprints & Interactive Scope Estimator
           </h1>
           <p className="text-sm text-neutral-600 mt-2 max-w-2xl">
-            Explore our system architecture blueprints or configure an exact build scope below.
+            Copy our system architecture blueprints or configure an exact build scope below.
           </p>
         </div>
 
-        {/* Blueprints Grid */}
         <div className="grid md:grid-cols-3 gap-6">
           {RESOURCE_BLUEPRINTS.map((bp) => (
             <div
@@ -660,9 +1088,22 @@ function ResourcesPage() {
               className="p-6 rounded-2xl bg-white border border-black/10 shadow-xs flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
-                  <FileCheck2 className="w-3.5 h-3.5" />
-                  <span>{bp.badge}</span>
+                <div className="flex items-center justify-between">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-md">
+                    <FileCheck2 className="w-3.5 h-3.5" />
+                    <span>{bp.badge}</span>
+                  </div>
+                  <button
+                    onClick={() => copyBlueprint(bp)}
+                    className="p-1.5 rounded-lg hover:bg-neutral-100 text-neutral-500 hover:text-black cursor-pointer"
+                    title="Copy Blueprint"
+                  >
+                    {copiedId === bp.id ? (
+                      <Check className="w-4 h-4 text-emerald-600" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </button>
                 </div>
                 <h3 className="text-lg font-bold">{bp.title}</h3>
                 <p className="text-sm text-neutral-600 leading-relaxed">{bp.summary}</p>
@@ -756,7 +1197,6 @@ function ResourcesPage() {
               </div>
             </div>
 
-            {/* Live Summary Card */}
             <div className="md:col-span-5 rounded-2xl bg-[#FAF9F6] border border-black/10 p-6 space-y-5">
               <div className="text-xs font-mono uppercase text-neutral-500">
                 Estimated Investment
@@ -774,6 +1214,7 @@ function ResourcesPage() {
                 to={`/contact?scope=${encodeURIComponent(
                   `${currentTier.name} ($${totalEstimate.toLocaleString()})`
                 )}`}
+                onClick={() => onNotify('Custom scope locked into inquiry form')}
                 className="w-full py-3.5 rounded-xl bg-blue-600 text-white font-medium text-sm flex items-center justify-center gap-2 hover:bg-blue-700 transition-all shadow-sm"
               >
                 <span>Lock In This Scope</span>
@@ -860,7 +1301,7 @@ function ArchitecturePage() {
 }
 
 /* -------------------- 6. CONTACT PAGE (/contact) -------------------- */
-function ContactPage() {
+function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
   const location = useLocation();
   const params = new URLSearchParams(location.search);
   const prefillScope = params.get('scope') || '';
@@ -894,8 +1335,10 @@ function ContactPage() {
         }),
       });
       setSubmitted(true);
+      onNotify('Inquiry routed to Durjoy’s inbox');
     } catch {
       setSubmitted(true);
+      onNotify('Inquiry saved');
     } finally {
       setSubmitting(false);
     }
@@ -1009,9 +1452,54 @@ function ContactPage() {
 
 /* -------------------- MAIN APP SHELL -------------------- */
 export default function App() {
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [drawerProject, setDrawerProject] = useState<Project | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [istTime, setIstTime] = useState<string>('');
+
+  // Ctrl+K / Cmd+K global shortcut
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setDrawerProject(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Live IST Studio Clock
+  useEffect(() => {
+    const updateClock = () => {
+      const formatted = new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true,
+      }).format(new Date());
+      setIstTime(formatted);
+    };
+    updateClock();
+    const interval = setInterval(updateClock, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        onSelectProject={(p) => setDrawerProject(p)}
+        onNotify={(msg) => setToastMsg(msg)}
+      />
+      <ProjectQuickDrawer project={drawerProject} onClose={() => setDrawerProject(null)} />
+      <ToastBanner message={toastMsg} onClose={() => setToastMsg(null)} />
+
       <div className="min-h-screen bg-[#FAF9F6] text-[#111113] selection:bg-blue-600 selection:text-white font-sans antialiased pb-16 md:pb-0">
         {/* Subtle architectural background grid */}
         <div
@@ -1024,7 +1512,7 @@ export default function App() {
         />
 
         {/* Sticky Frosted Desktop & Top App Header */}
-        <header className="sticky top-0 z-50 backdrop-blur-md bg-[#FAF9F6]/85 border-b border-black/[0.07]">
+        <header className="sticky top-0 z-40 backdrop-blur-md bg-[#FAF9F6]/85 border-b border-black/[0.07]">
           <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-lg">
               <span className="w-8 h-8 rounded-lg bg-[#111113] text-white flex items-center justify-center text-sm font-bold">
@@ -1059,11 +1547,28 @@ export default function App() {
               ))}
             </nav>
 
-            <div className="flex items-center gap-3">
-              <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-medium">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
-                <span>Available for Projects</span>
-              </div>
+            <div className="flex items-center gap-2.5">
+              {/* Command Palette Trigger */}
+              <button
+                onClick={() => setCmdOpen(true)}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-black/15 text-xs text-neutral-600 hover:border-black/40 transition-colors cursor-pointer"
+                title="Open Command Search (Ctrl+K)"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden lg:inline">Search</span>
+                <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-neutral-100 text-[10px] font-mono">
+                  Ctrl K
+                </kbd>
+              </button>
+
+              {/* Live IST Time Badge */}
+              {istTime && (
+                <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-mono">
+                  <Clock className="w-3 h-3" />
+                  <span>IST {istTime}</span>
+                </div>
+              )}
+
               <Link
                 to="/contact"
                 className="px-4 py-2 rounded-full bg-[#111113] text-white text-sm font-medium hover:bg-blue-600 transition-all shadow-sm"
@@ -1077,21 +1582,33 @@ export default function App() {
         {/* Multi-Page Route Outlet */}
         <main className="relative">
           <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/systems" element={<SystemsPage />} />
+            <Route
+              path="/"
+              element={
+                <HomePage
+                  onOpenCommand={() => setCmdOpen(true)}
+                  onQuickPreview={(p) => setDrawerProject(p)}
+                  onNotify={(msg) => setToastMsg(msg)}
+                />
+              }
+            />
+            <Route
+              path="/systems"
+              element={<SystemsPage onQuickPreview={(p) => setDrawerProject(p)} />}
+            />
             <Route path="/systems/:id" element={<ProjectDetailPage />} />
-            <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/resources" element={<ResourcesPage onNotify={(msg) => setToastMsg(msg)} />} />
             <Route path="/architecture" element={<ArchitecturePage />} />
-            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/contact" element={<ContactPage onNotify={(msg) => setToastMsg(msg)} />} />
           </Routes>
         </main>
 
         {/* Mobile App-Style Bottom Navigation Bar */}
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-black/10 grid grid-cols-4 h-16">
+        <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-black/10 grid grid-cols-5 h-16">
           {[
             { to: '/', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
             { to: '/systems', label: 'Systems', icon: <FolderKanban className="w-4 h-4" /> },
-            { to: '/resources', label: 'Resources', icon: <BookOpen className="w-4 h-4" /> },
+            { to: '/resources', label: 'Tools', icon: <BookOpen className="w-4 h-4" /> },
             { to: '/contact', label: 'Start', icon: <Send className="w-4 h-4" /> },
           ].map((tab) => (
             <NavLink
@@ -1108,11 +1625,18 @@ export default function App() {
               <span>{tab.label}</span>
             </NavLink>
           ))}
+          <button
+            onClick={() => setCmdOpen(true)}
+            className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-neutral-500 hover:text-blue-600 cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+            <span>Search</span>
+          </button>
         </nav>
 
         {/* Footer */}
         <footer className="relative border-t border-black/[0.08] py-8 px-6 text-center text-xs text-neutral-500">
-          © {new Date().getFullYear()} Durjoy — Web & AI Systems Studio. Engineered with React & TypeScript.
+          © {new Date().getFullYear()} Durjoy Das — Web & AI Systems Studio. Engineered with React & TypeScript.
         </footer>
       </div>
     </BrowserRouter>
