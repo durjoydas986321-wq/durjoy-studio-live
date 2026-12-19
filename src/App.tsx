@@ -2359,6 +2359,19 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
   });
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  useEffect(() => {
+    if (prefillSystem) {
+      setFormData((prev) => ({
+        ...prev,
+        details: `I want to build: ${prefillSystem}. Please send me the full roadmap and timeline.`,
+      }));
+    } else if (prefillScope) {
+      setFormData((prev) => ({
+        ...prev,
+        details: `Selected Scope: ${prefillScope}. Please send me the full roadmap and timeline.`,
+      }));
+    }
+  }, [prefillSystem, prefillScope]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
