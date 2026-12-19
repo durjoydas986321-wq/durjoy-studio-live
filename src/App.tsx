@@ -32,8 +32,6 @@ import {
   Cpu,
   Globe,
   FileCheck2,
-  Search,
-  Command,
   X,
   Sliders,
   Eye,
@@ -68,6 +66,129 @@ interface Project {
   accent: string;
   glow: string;
   icon: React.ReactNode;
+}
+
+interface GeneratedAiConcept {
+  prompt: string;
+  brandTitle: string;
+  niche: string;
+  headline: string;
+  subheadline: string;
+  modules: string[];
+  metricLabel: string;
+  metricValue: string;
+  estimatedPrice: string;
+  deliveryDays: string;
+}
+
+function synthesizeAiConcept(rawPrompt: string): GeneratedAiConcept {
+  const clean = rawPrompt.trim() || 'Custom AI Business Platform';
+  const lower = clean.toLowerCase();
+
+  let niche = 'Custom Digital Platform';
+  let headline = `High-Converting Web & AI Lead Engine for ${clean}`;
+  let subheadline =
+    'Engineered with interactive ROI calculators, instant inquiry routing, and sub-second mobile performance.';
+  let modules = [
+    'Interactive ROI / Pricing Calculator',
+    'Sub-60s Automated Email & CRM Routing',
+    '3D Spatial Hero & Glassmorphic UI',
+    'Mobile App-Bar Conversion Flow',
+  ];
+  let metricLabel = 'Projected Lead Lift';
+  let metricValue = '+3.4x Inquiries';
+  let estimatedPrice = '$2,400 USD';
+  let deliveryDays = '7–10 Days';
+
+  if (lower.includes('dental') || lower.includes('clinic') || lower.includes('doctor') || lower.includes('hospital') || lower.includes('health')) {
+    niche = 'Healthcare & Clinical Booking';
+    headline = `60-Second Patient Appointment & Smile Showcase for ${clean}`;
+    subheadline =
+      'High-trust clinical architecture turning local search visitors into booked consultations automatically.';
+    modules = [
+      '60-Second Treatment & Slot Selector',
+      'Before/After Clinical Proof Gallery',
+      'Instant WhatsApp & Email Clinic Alert',
+      'Mobile-First Patient Experience',
+    ];
+    metricLabel = 'Booking Conversion';
+    metricValue = '4.2x Appointments';
+    estimatedPrice = '$2,200 USD';
+    deliveryDays = '6–8 Days';
+  } else if (lower.includes('real estate') || lower.includes('property') || lower.includes('villa') || lower.includes('flat') || lower.includes('apartment') || lower.includes('estate')) {
+    niche = 'Luxury Real Estate & Investor Portal';
+    headline = `Interactive Rental Yield & Property Showcase for ${clean}`;
+    subheadline =
+      'Editorial property platform with embedded mortgage & net ROI simulators for high-intent buyers.';
+    modules = [
+      'Real-Time Rental Yield & EMI Simulator',
+      'Interactive Floorplan & Gallery Drawer',
+      'Private VIP Viewing Scheduler',
+      'Instant Investor Lead Dossier Routing',
+    ];
+    metricLabel = 'Investor Qualification';
+    metricValue = '8.4% Avg Yield UI';
+    estimatedPrice = '$2,800 USD';
+    deliveryDays = '10–12 Days';
+  } else if (lower.includes('gym') || lower.includes('fitness') || lower.includes('yoga') || lower.includes('coach')) {
+    niche = 'Fitness & Transformation Studio';
+    headline = `Membership & Transformation Funnel for ${clean}`;
+    subheadline =
+      'Interactive body-goal calculator paired with instant free-trial pass booking and automated follow-ups.';
+    modules = [
+      'Interactive Fitness & Plan Recommender',
+      '1-Click Free Trial Pass Generator',
+      'Trainer & Transformation Showcase',
+      'Automated Member Onboarding Alert',
+    ];
+    metricLabel = 'Trial Signups';
+    metricValue = '+210% Trials/Mo';
+    estimatedPrice = '$1,800 USD';
+    deliveryDays = '5–7 Days';
+  } else if (lower.includes('restaurant') || lower.includes('cafe') || lower.includes('food') || lower.includes('hotel')) {
+    niche = 'Hospitality & Dining Experience';
+    headline = `Visual Menu & Instant Table Reservation Engine for ${clean}`;
+    subheadline =
+      'App-grade mobile dining showcase with direct table reservations, event inquiries, and Google Maps conversion hooks.';
+    modules = [
+      'Interactive Dish & Menu Explorer',
+      'Instant Table & VIP Event Booking',
+      '1-Tap Maps & Direct Call Bar',
+      'Automated Reservation Confirmation',
+    ];
+    metricLabel = 'Table Bookings';
+    metricValue = 'Zero Commission Leads';
+    estimatedPrice = '$1,900 USD';
+    deliveryDays = '5–7 Days';
+  } else if (lower.includes('ecommerce') || lower.includes('shop') || lower.includes('store') || lower.includes('brand') || lower.includes('clothing')) {
+    niche = 'High-Velocity D2C Brand Storefront';
+    headline = `Kinetic Product Showcase & Bundle Builder for ${clean}`;
+    subheadline =
+      'Ultra-fast mobile storefront with slide-over cart drawer, interactive bundle savings, and instant checkout.';
+    modules = [
+      'Slide-Over Quick-Buy Product Drawer',
+      'Dynamic Bundle & Savings Calculator',
+      'Sub-Second Mobile Asset Loading',
+      'Automated Order & Lead Webhook',
+    ];
+    metricLabel = 'Checkout Speed';
+    metricValue = '+48% Cart Value';
+    estimatedPrice = '$2,600 USD';
+    deliveryDays = '8–12 Days';
+  }
+
+  return {
+    prompt: clean,
+    brandTitle: clean.length > 36 ? clean.slice(0, 36) + '...' : clean,
+    niche,
+    headline,
+    subheadline,
+    modules,
+    metricLabel,
+    metricValue,
+    estimatedPrice,
+    deliveryDays,
+  };
 }
 
 const PROJECTS: Project[] = [
@@ -190,10 +311,10 @@ const CLIENT_SOLUTIONS = [
   },
   {
     id: 'custom-webapp',
-    goal: 'I want an app-like website with 3D Canvas & Ctrl+K search',
+    goal: 'I want an app-like website with 3D Canvas & AI Search',
     systemName: 'Full Multi-Page React Command Suite',
     summary:
-      'Custom multi-route React & TypeScript platform with 110-node interactive 3D globe, spotlight search, slide-over drawers, and zero bloated plugins.',
+      'Custom multi-route React & TypeScript platform with 110-node interactive 3D globe, AI concept generator search, and slide-over drawers.',
     timeline: '14–18 Days',
     deliverableTag: 'Durjoy Flagship Suite',
     projectRef: 'vanguard',
@@ -504,16 +625,106 @@ function ToastBanner({ message, onClose }: { message: string | null; onClose: ()
   );
 }
 
-/* -------------------- APPLE-GRADE GLASS COMMAND PALETTE (CTRL+K) -------------------- */
+/* -------------------- AI CONCEPT MODAL (SHOWS GENERATED APP FROM SEARCH) -------------------- */
+function AiConceptModal({
+  concept,
+  onClose,
+}: {
+  concept: GeneratedAiConcept | null;
+  onClose: () => void;
+}) {
+  if (!concept) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[65] bg-indigo-950/65 backdrop-blur-md flex items-center justify-center p-4"
+      onClick={onClose}
+    >
+      <div
+        className="w-full max-w-2xl rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white border border-indigo-400/35 shadow-[0_30px_90px_rgba(30,27,75,0.65)] overflow-hidden"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Top Browser Bar */}
+        <div className="px-5 py-3.5 bg-white/[0.06] border-b border-white/10 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-cyan-300" />
+            <span className="text-xs font-mono text-cyan-300 uppercase">
+              AI Instant App Blueprint • Generated Live
+            </span>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-6 sm:p-8 space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="px-3 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 text-xs font-mono">
+              {concept.niche}
+            </span>
+            <span className="text-xs font-mono text-emerald-400">
+              Est. Build: {concept.deliveryDays} • {concept.estimatedPrice}
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="text-2xl sm:text-3xl font-extrabold leading-tight text-white">
+              {concept.headline}
+            </h2>
+            <p className="text-sm text-indigo-100/80 leading-relaxed">{concept.subheadline}</p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-3">
+            {concept.modules.map((mod) => (
+              <div
+                key={mod}
+                className="flex items-center gap-2.5 p-3 rounded-2xl bg-white/[0.07] border border-white/10 text-xs font-semibold text-indigo-50"
+              >
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>{mod}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-cyan-500/15 to-blue-600/15 border border-cyan-400/30 flex items-center justify-between">
+            <div>
+              <div className="text-[11px] font-mono text-cyan-300 uppercase">
+                {concept.metricLabel}
+              </div>
+              <div className="text-xl font-extrabold text-white">{concept.metricValue}</div>
+            </div>
+            <Link
+              to={`/contact?system=${encodeURIComponent(
+                `AI Generated Concept: ${concept.prompt} (${concept.estimatedPrice})`
+              )}`}
+              onClick={onClose}
+              className="px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white text-xs font-bold flex items-center gap-2 shadow-lg shadow-cyan-500/30"
+            >
+              <span>Build This App For Me</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- AI-POWERED COMMAND PALETTE (CTRL+K) -------------------- */
 function CommandPalette({
   open,
   onClose,
   onSelectProject,
+  onGenerateAiConcept,
   onNotify,
 }: {
   open: boolean;
   onClose: () => void;
   onSelectProject: (p: Project) => void;
+  onGenerateAiConcept: (c: GeneratedAiConcept) => void;
   onNotify: (msg: string) => void;
 }) {
   const [query, setQuery] = useState('');
@@ -524,6 +735,13 @@ function CommandPalette({
   }, [open]);
 
   if (!open) return null;
+
+  const triggerAiBuild = (promptText: string) => {
+    const generated = synthesizeAiConcept(promptText);
+    onClose();
+    onGenerateAiConcept(generated);
+    onNotify(`AI generated live concept for "${generated.brandTitle}"`);
+  };
 
   const commands = [
     {
@@ -553,13 +771,6 @@ function CommandPalette({
       hint: '/architecture',
       icon: <Cpu className="w-4 h-4 text-amber-600" />,
       action: () => navigate('/architecture'),
-    },
-    {
-      group: 'Navigation',
-      label: 'Start a Project / Direct Inquiry',
-      hint: '/contact',
-      icon: <Send className="w-4 h-4 text-blue-600" />,
-      action: () => navigate('/contact'),
     },
     ...PROJECTS.map((p) => ({
       group: 'Live Systems (Slide-Over Preview)',
@@ -595,66 +806,118 @@ function CommandPalette({
         className="w-full max-w-xl rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/70 shadow-[0_30px_90px_rgba(30,27,75,0.4)] overflow-hidden ring-1 ring-indigo-500/25"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/80 via-white to-indigo-50/80">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (query.trim()) triggerAiBuild(query);
+          }}
+          className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/80 via-white to-indigo-50/80"
+        >
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center shadow-sm">
-            <Search className="w-4 h-4" />
+            <Wand2 className="w-4 h-4" />
           </div>
           <input
             autoFocus
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search systems, live generator, ROI tools, or actions..."
+            placeholder="Describe any website you want (e.g. 'Luxury Gym in Dubai') & press Enter..."
             className="w-full text-sm font-medium text-slate-900 bg-transparent placeholder:text-slate-400 focus:outline-none"
           />
           <button
+            type="button"
             onClick={onClose}
             className="px-2.5 py-1 rounded-lg bg-slate-100 text-[11px] font-mono text-slate-500 hover:text-slate-900 cursor-pointer"
           >
             ESC
           </button>
-        </div>
+        </form>
 
-        <div className="max-h-80 overflow-y-auto p-2.5 space-y-1">
-          {filtered.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-400">
-              No matching commands found for "{query}"
-            </div>
-          ) : (
-            filtered.map((item, i) => (
-              <button
-                key={i}
-                onClick={() => {
-                  item.action();
-                  onClose();
-                }}
-                className="w-full flex items-center justify-between px-3.5 py-3 rounded-2xl hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50/70 text-left transition-all group cursor-pointer"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-9 h-9 rounded-xl bg-slate-100 group-hover:bg-white group-hover:shadow-sm flex items-center justify-center transition-all">
-                    {item.icon}
+        <div className="max-h-80 overflow-y-auto p-2.5 space-y-1.5">
+          {/* Dynamic AI Generator Option whenever user types anything */}
+          {query.trim().length > 0 && (
+            <button
+              onClick={() => triggerAiBuild(query)}
+              className="w-full flex items-center justify-between px-4 py-3.5 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white text-left shadow-md cursor-pointer hover:opacity-95 transition-all"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-cyan-200" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold">
+                    ✨ AI Create Live Concept: "{query}"
                   </div>
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
-                      {item.label}
-                    </div>
-                    <div className="text-[11px] text-slate-400">{item.group}</div>
+                  <div className="text-[11px] text-indigo-100">
+                    Press Enter to generate custom site blueprint, pricing & modules
                   </div>
                 </div>
-                <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100/80 text-slate-500 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
-                  {item.hint}
-                </span>
-              </button>
-            ))
+              </div>
+              <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/20 text-white">
+                ENTER ↵
+              </span>
+            </button>
           )}
+
+          {/* Quick AI Prompt Chips when search is empty */}
+          {query.trim().length === 0 && (
+            <div className="px-3 py-2 space-y-2">
+              <div className="text-[11px] font-mono uppercase text-indigo-600 font-semibold">
+                ✨ Try AI Instant Website Generator:
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'Dental Clinic with 60s Booking',
+                  'Dubai Luxury Real Estate Portal',
+                  'Fitness & Gym Membership App',
+                  'D2C Clothing Storefront',
+                ].map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => triggerAiBuild(sample)}
+                    className="px-3 py-1.5 rounded-full bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-medium transition-colors cursor-pointer"
+                  >
+                    + {sample}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {filtered.map((item, i) => (
+            <button
+              key={i}
+              onClick={() => {
+                item.action();
+                onClose();
+              }}
+              className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl hover:bg-gradient-to-r hover:from-blue-50 hover:to-indigo-50/70 text-left transition-all group cursor-pointer"
+            >
+              <div className="flex items-center gap-3.5">
+                <div className="w-8 h-8 rounded-xl bg-slate-100 group-hover:bg-white group-hover:shadow-sm flex items-center justify-center transition-all">
+                  {item.icon}
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
+                    {item.label}
+                  </div>
+                  <div className="text-[11px] text-slate-400">{item.group}</div>
+                </div>
+              </div>
+              <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-slate-100/80 text-slate-500 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                {item.hint}
+              </span>
+            </button>
+          ))}
         </div>
 
         <div className="px-5 py-3 bg-slate-50/90 border-t border-slate-200/70 flex items-center justify-between text-[11px] text-slate-500 font-mono">
           <span className="flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-            Durjoy Spotlight Search
+            Durjoy AI Search & Concept Engine
           </span>
-          <span>Press Ctrl+K anywhere</span>
+          <span>Type anything + Enter</span>
         </div>
       </div>
     </div>
@@ -768,7 +1031,7 @@ function ProjectQuickDrawer({
   );
 }
 
-/* -------------------- CLIENT DEMAND NAVIGATOR ("JO MAANGE WO MILE") -------------------- */
+/* -------------------- CLIENT DEMAND NAVIGATOR -------------------- */
 function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project) => void }) {
   const [selectedId, setSelectedId] = useState(CLIENT_SOLUTIONS[0].id);
   const current = CLIENT_SOLUTIONS.find((s) => s.id === selectedId) || CLIENT_SOLUTIONS[0];
@@ -1302,7 +1565,6 @@ function HomePage({
 
   return (
     <div>
-      {/* 1. Split Kinetic Hero Section With Interactive 3D Particle Globe */}
       <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 px-6">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
@@ -1316,8 +1578,8 @@ function HomePage({
                 onClick={onOpenCommand}
                 className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-slate-900 to-indigo-950 text-white text-xs font-mono hover:from-blue-600 hover:to-indigo-600 transition-all shadow-sm cursor-pointer"
               >
-                <Command className="w-3 h-3 text-cyan-400" />
-                <span>Quick Search (Ctrl+K)</span>
+                <Wand2 className="w-3 h-3 text-cyan-400" />
+                <span>AI Prompt Search (Ctrl+K)</span>
               </button>
             </div>
 
@@ -1329,22 +1591,22 @@ function HomePage({
             </h1>
 
             <p className="text-lg text-slate-600 max-w-xl leading-relaxed">
-              Turning static business websites into hypnotic, high-converting web apps with real-time 3D spatial visuals, custom ROI calculators, and sub-60-second automated lead routing.
+              Turning static business websites into hypnotic, high-converting web apps with real-time 3D spatial visuals, AI concept generation, and sub-60-second automated lead routing.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                onClick={onOpenCommand}
+                className="px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white font-semibold text-sm flex items-center gap-2 shadow-[0_14px_34px_rgba(79,70,229,0.35)] hover:shadow-[0_18px_42px_rgba(79,70,229,0.48)] hover:-translate-y-0.5 transition-all cursor-pointer"
+              >
+                <Wand2 className="w-4 h-4 text-cyan-200" />
+                <span>Generate Your Site With AI Search</span>
+              </button>
               <Link
                 to="/systems"
-                className="px-7 py-4 rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white font-semibold text-sm flex items-center gap-2 shadow-[0_14px_34px_rgba(79,70,229,0.35)] hover:shadow-[0_18px_42px_rgba(79,70,229,0.48)] hover:-translate-y-0.5 transition-all"
-              >
-                <span>Explore Systems Vault</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/resources"
                 className="px-7 py-4 rounded-2xl bg-white/90 backdrop-blur-md border border-indigo-200/80 text-slate-900 font-semibold text-sm hover:border-indigo-500 hover:bg-white transition-all shadow-xs"
               >
-                Scope & Price Calculator
+                Explore Live Builds
               </Link>
             </div>
 
@@ -1370,21 +1632,18 @@ function HomePage({
         </div>
       </section>
 
-      {/* 2. CLIENT DEMAND NAVIGATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <ClientDemandNavigator onQuickPreview={onQuickPreview} />
         </div>
       </section>
 
-      {/* 3. INSTANT LIVE WEBSITE & BRAND GENERATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <InstantBrandGenerator onNotify={onNotify} />
         </div>
       </section>
 
-      {/* 4. FEATURED PRODUCTION SYSTEMS WITH SPOTLIGHT GLOW */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between mb-5">
@@ -1429,21 +1688,18 @@ function HomePage({
         </div>
       </section>
 
-      {/* 5. BEFORE VS AFTER SPLIT-SCREEN SLIDER */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <BeforeAfterSlider />
         </div>
       </section>
 
-      {/* 6. LIVE INTERACTIVE ROI SANDBOX */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <LiveRoiSandbox onNotify={onNotify} />
         </div>
       </section>
 
-      {/* 7. BENTO TELEMETRY GRID + LIVE AI CONCIERGE SIMULATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
@@ -1487,7 +1743,7 @@ function HomePage({
               <div className="text-2xl font-extrabold text-slate-900">3D Spatial</div>
               <div className="text-sm font-bold text-slate-800">Mobile & Desktop Ergonomics</div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Built with bottom mobile navigation bars, Ctrl+K command search, and slide-over drawers.
+                Built with bottom mobile navigation bars, AI prompt search, and slide-over drawers.
               </p>
             </SpotlightCard>
           </div>
@@ -1498,7 +1754,6 @@ function HomePage({
         </div>
       </section>
 
-      {/* 8. INTERACTIVE FAQ ACCORDION */}
       <section className="px-6 pb-16">
         <div className="max-w-4xl mx-auto rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-9 shadow-xs space-y-6">
           <div>
@@ -1541,7 +1796,6 @@ function HomePage({
         </div>
       </section>
 
-      {/* 9. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
       <section className="px-6 pb-20">
         <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F172A] via-[#1E1B4B] to-[#0F172A] text-white p-8 sm:p-10 border border-indigo-400/25 shadow-[0_25px_70px_rgba(30,27,75,0.3)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
           <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
@@ -2240,6 +2494,7 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
 export default function App() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [drawerProject, setDrawerProject] = useState<Project | null>(null);
+  const [aiConcept, setAiConcept] = useState<GeneratedAiConcept | null>(null);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [istTime, setIstTime] = useState<string>('');
 
@@ -2251,6 +2506,7 @@ export default function App() {
       } else if (e.key === 'Escape') {
         setCmdOpen(false);
         setDrawerProject(null);
+        setAiConcept(null);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -2279,9 +2535,11 @@ export default function App() {
         open={cmdOpen}
         onClose={() => setCmdOpen(false)}
         onSelectProject={(p) => setDrawerProject(p)}
+        onGenerateAiConcept={(c) => setAiConcept(c)}
         onNotify={(msg) => setToastMsg(msg)}
       />
       <ProjectQuickDrawer project={drawerProject} onClose={() => setDrawerProject(null)} />
+      <AiConceptModal concept={aiConcept} onClose={() => setAiConcept(null)} />
       <ToastBanner message={toastMsg} onClose={() => setToastMsg(null)} />
 
       <div className="min-h-screen bg-gradient-to-br from-[#EEF2FF] via-[#F8FAFC] to-[#ECFEFF] text-slate-900 selection:bg-indigo-600 selection:text-white font-sans antialiased pb-16 md:pb-0 relative overflow-x-hidden">
@@ -2337,10 +2595,10 @@ export default function App() {
               <button
                 onClick={() => setCmdOpen(true)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50/90 hover:bg-indigo-100 border border-indigo-200/80 text-xs text-slate-700 hover:text-indigo-700 transition-all cursor-pointer"
-                title="Open Command Search (Ctrl+K)"
+                title="Open AI Search & Generator (Ctrl+K)"
               >
-                <Search className="w-3.5 h-3.5 text-indigo-600" />
-                <span className="hidden lg:inline font-medium">Search</span>
+                <Wand2 className="w-3.5 h-3.5 text-indigo-600" />
+                <span className="hidden lg:inline font-medium">AI Search</span>
                 <kbd className="hidden sm:inline px-1.5 py-0.5 rounded bg-white text-[10px] font-mono shadow-2xs">
                   Ctrl K
                 </kbd>
@@ -2411,8 +2669,8 @@ export default function App() {
             onClick={() => setCmdOpen(true)}
             className="flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-indigo-600 cursor-pointer"
           >
-            <Search className="w-4 h-4" />
-            <span>Search</span>
+            <Wand2 className="w-4 h-4" />
+            <span>AI Create</span>
           </button>
         </nav>
 
