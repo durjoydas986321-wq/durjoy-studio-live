@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -29,6 +29,7 @@ import {
   BookOpen,
   Home as HomeIcon,
   ChevronRight,
+  ChevronDown,
   Cpu,
   Globe,
   FileCheck2,
@@ -42,6 +43,13 @@ import {
   Copy,
   Check,
   ExternalLink,
+  Wand2,
+  MessageSquare,
+  MoveHorizontal,
+  Gauge,
+  Lock,
+  TrendingUp,
+  Sparkle,
 } from 'lucide-react';
 
 interface Project {
@@ -83,7 +91,7 @@ const PROJECTS: Project[] = [
     metrics: 'Interactive ROI Estimator • Live Lead Capture',
     link: 'https://vanguard-ai-b2b-agen-ifi7.bolt.host',
     accent: 'from-blue-500/25 via-cyan-400/20 to-indigo-500/25 border-cyan-400/40',
-    glow: 'hover:shadow-[0_20px_50px_rgba(6,182,212,0.22)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(6,182,212,0.25)]',
     icon: <Bot className="w-5 h-5 text-cyan-300" />,
   },
   {
@@ -107,7 +115,7 @@ const PROJECTS: Project[] = [
     metrics: 'Live Yield Calculator • High-Net-Worth UX',
     link: 'https://aurelia-estates-webs-ei6m.bolt.host',
     accent: 'from-amber-500/25 via-orange-400/20 to-yellow-500/25 border-amber-400/40',
-    glow: 'hover:shadow-[0_20px_50px_rgba(245,158,11,0.22)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(245,158,11,0.25)]',
     icon: <Building2 className="w-5 h-5 text-amber-300" />,
   },
   {
@@ -131,7 +139,7 @@ const PROJECTS: Project[] = [
     metrics: 'Conversion-First Booking • Mobile Optimized',
     link: 'https://luxury-dental-clinic-imax.bolt.host',
     accent: 'from-emerald-500/25 via-teal-400/20 to-cyan-500/25 border-emerald-400/40',
-    glow: 'hover:shadow-[0_20px_50px_rgba(16,185,129,0.22)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(16,185,129,0.25)]',
     icon: <Stethoscope className="w-5 h-5 text-emerald-300" />,
   },
 ];
@@ -175,12 +183,74 @@ const RESOURCE_BLUEPRINTS = [
   },
 ];
 
+const FAQS = [
+  {
+    q: 'How is this different from a standard WordPress or Wix website?',
+    a: 'Standard template sites act like passive digital brochures. Every build here is custom-engineered in React & TypeScript with interactive financial calculators, instant lead routing, and sub-second app navigation.',
+  },
+  {
+    q: 'How fast can my custom system go live?',
+    a: 'High-converting landing systems typically launch within 5–7 days, while full multi-page web apps with custom ROI calculators and automated email/CRM routing ship in 10–14 days.',
+  },
+  {
+    q: 'Do I need to pay monthly software fees to keep the lead routing working?',
+    a: 'No bloated monthly retainers. Your site runs on high-speed edge hosting with zero-backend form & webhook routing directly into your inbox.',
+  },
+  {
+    q: 'Can you customize the calculators for my exact industry?',
+    a: 'Yes—whether you run a dental clinic, real estate brokerage, SaaS platform, or B2B agency, every formula, slider, and lead payload is tailored to your numbers.',
+  },
+];
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [pathname]);
   return null;
+}
+
+/* -------------------- 4. SPOTLIGHT MOUSE-TRACKING CARD WRAPPER -------------------- */
+function SpotlightCard({
+  children,
+  className = '',
+  onClick,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  onClick?: () => void;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState({ x: 0, y: 0, opacity: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    setPos({
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+      opacity: 1,
+    });
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      onClick={onClick}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setPos((p) => ({ ...p, opacity: 0 }))}
+      className={`relative overflow-hidden transition-transform duration-300 ${className}`}
+    >
+      <div
+        className="pointer-events-none absolute -inset-px transition-opacity duration-300 z-10"
+        style={{
+          opacity: pos.opacity,
+          background: `radial-gradient(420px circle at ${pos.x}px ${pos.y}px, rgba(59, 130, 246, 0.16), transparent 65%)`,
+        }}
+      />
+      {children}
+    </div>
+  );
 }
 
 /* -------------------- GLOBAL TOAST NOTIFICATION -------------------- */
@@ -194,7 +264,7 @@ function ToastBanner({ message, onClose }: { message: string | null; onClose: ()
   if (!message) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#0F1117]/90 backdrop-blur-xl text-white text-xs font-medium shadow-[0_16px_40px_rgba(37,99,235,0.28)] border border-blue-400/30 animate-bounce">
+    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[70] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-[#0F1117]/95 backdrop-blur-xl text-white text-xs font-medium shadow-[0_16px_40px_rgba(37,99,235,0.35)] border border-blue-400/40">
       <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping" />
       <span>{message}</span>
       <button onClick={onClose} className="text-neutral-400 hover:text-white cursor-pointer">
@@ -204,7 +274,7 @@ function ToastBanner({ message, onClose }: { message: string | null; onClose: ()
   );
 }
 
-/* -------------------- 1. APPLE-GRADE GLASS COMMAND PALETTE (CTRL+K) -------------------- */
+/* -------------------- APPLE-GRADE GLASS COMMAND PALETTE (CTRL+K) -------------------- */
 function CommandPalette({
   open,
   onClose,
@@ -228,7 +298,7 @@ function CommandPalette({
   const commands = [
     {
       group: 'Navigation',
-      label: 'Go to Studio Home',
+      label: 'Go to Studio Command Center',
       hint: '/',
       icon: <HomeIcon className="w-4 h-4 text-blue-600" />,
       action: () => navigate('/'),
@@ -288,14 +358,14 @@ function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 px-4 transition-all"
+      className="fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 px-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/60 shadow-[0_30px_90px_rgba(15,23,42,0.35)] overflow-hidden ring-1 ring-blue-500/20"
+        className="w-full max-w-xl rounded-3xl bg-white/95 backdrop-blur-2xl border border-white/70 shadow-[0_30px_90px_rgba(15,23,42,0.4)] overflow-hidden ring-1 ring-blue-500/25"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/60 via-white to-indigo-50/60">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200/80 bg-gradient-to-r from-blue-50/70 via-white to-indigo-50/70">
           <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
             <Search className="w-4 h-4" />
           </div>
@@ -304,7 +374,7 @@ function CommandPalette({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Type a command or search systems, ROI tools, architecture..."
+            placeholder="Search systems, live generator, ROI tools, or actions..."
             className="w-full text-sm font-medium text-slate-900 bg-transparent placeholder:text-slate-400 focus:outline-none"
           />
           <button
@@ -361,7 +431,7 @@ function CommandPalette({
   );
 }
 
-/* -------------------- 3. SLIDE-OVER GLASS PREVIEW DRAWER -------------------- */
+/* -------------------- SLIDE-OVER GLASS PREVIEW DRAWER -------------------- */
 function ProjectQuickDrawer({
   project,
   onClose,
@@ -373,11 +443,11 @@ function ProjectQuickDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[60] bg-slate-950/50 backdrop-blur-md flex justify-end transition-opacity"
+      className="fixed inset-0 z-[60] bg-slate-950/55 backdrop-blur-md flex justify-end"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-white/95 backdrop-blur-2xl h-full shadow-[-20px_0_60px_rgba(15,23,42,0.25)] border-l border-white/60 flex flex-col justify-between overflow-y-auto"
+        className="w-full max-w-lg bg-white/95 backdrop-blur-2xl h-full shadow-[-20px_0_60px_rgba(15,23,42,0.3)] border-l border-white/70 flex flex-col justify-between overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="p-6 sm:p-8 space-y-6">
@@ -395,9 +465,7 @@ function ProjectQuickDrawer({
           </div>
 
           <div className="flex items-center gap-4">
-            <div
-              className={`w-14 h-14 rounded-2xl bg-[#0F1117] border border-white/10 shadow-lg flex items-center justify-center`}
-            >
+            <div className="w-14 h-14 rounded-2xl bg-[#0F1117] border border-white/10 shadow-lg flex items-center justify-center">
               {project.icon}
             </div>
             <div>
@@ -470,7 +538,366 @@ function ProjectQuickDrawer({
   );
 }
 
-/* -------------------- 2. LIVE INTERACTIVE ROI SANDBOX WIDGET -------------------- */
+/* -------------------- 1. INSTANT LIVE WEBSITE & BRAND GENERATOR -------------------- */
+function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }) {
+  const [brandName, setBrandName] = useState('Apex Dental & Aesthetics');
+  const [industry, setIndustry] = useState<'Healthcare' | 'Real Estate' | 'AI & SaaS'>('Healthcare');
+  const [themeColor, setThemeColor] = useState<'blue' | 'emerald' | 'amber'>('blue');
+
+  const industryPresets = {
+    Healthcare: {
+      headline: 'Pain-Free Smile Makeovers & Digital Implants',
+      cta: 'Book 60s Consultation',
+      stat: '4.9★ Patient Rating • Instant WhatsApp Confirm',
+      calcLabel: 'Smile Alignment Plan',
+      calcValue: '$2,400 Est.',
+    },
+    'Real Estate': {
+      headline: 'High-Yield Waterfront Residences & Villas',
+      cta: 'Calculate Rental Yield',
+      stat: '8.4% Avg Net ROI • Private Investor Desk',
+      calcLabel: 'Projected Annual Yield',
+      calcValue: '$68,500 / yr',
+    },
+    'AI & SaaS': {
+      headline: 'Automate 70% of Outbound & Client Onboarding',
+      cta: 'Run Free Ops Audit',
+      stat: '140+ Hrs Saved/Mo • Sub-60s CRM Sync',
+      calcLabel: 'Payroll Savings',
+      calcValue: '$9,200 / mo',
+    },
+  };
+
+  const colorMap = {
+    blue: {
+      btn: 'from-blue-600 to-indigo-600',
+      badge: 'bg-blue-500/20 text-cyan-300 border-cyan-400/30',
+      ring: 'border-blue-500/40 shadow-[0_25px_70px_rgba(37,99,235,0.28)]',
+    },
+    emerald: {
+      btn: 'from-emerald-600 to-teal-600',
+      badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/30',
+      ring: 'border-emerald-500/40 shadow-[0_25px_70px_rgba(16,185,129,0.28)]',
+    },
+    amber: {
+      btn: 'from-amber-500 to-orange-600',
+      badge: 'bg-amber-500/20 text-amber-300 border-amber-400/30',
+      ring: 'border-amber-500/40 shadow-[0_25px_70px_rgba(245,158,11,0.28)]',
+    },
+  };
+
+  const current = industryPresets[industry];
+  const palette = colorMap[themeColor];
+
+  return (
+    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_24px_70px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-xs font-mono uppercase tracking-wider text-indigo-600 font-semibold mb-2">
+            <Wand2 className="w-3.5 h-3.5" />
+            <span>Live Instant Website Previewer</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            See Your Own Brand Live in 1 Second
+          </h2>
+        </div>
+        <span className="text-xs font-mono px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 self-start">
+          Type your business name below ↓
+        </span>
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-8 pt-7 items-center">
+        {/* Controls */}
+        <div className="lg:col-span-5 space-y-5">
+          <div>
+            <label className="block text-xs font-mono uppercase text-slate-500 mb-2">
+              1. Your Business / Brand Name
+            </label>
+            <input
+              type="text"
+              value={brandName}
+              onChange={(e) => setBrandName(e.target.value)}
+              placeholder="Enter your brand name..."
+              className="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-900 focus:outline-none focus:border-blue-600 focus:bg-white transition-all"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-slate-500 mb-2">
+              2. Select Industry Engine
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['Healthcare', 'Real Estate', 'AI & SaaS'] as const).map((ind) => (
+                <button
+                  key={ind}
+                  type="button"
+                  onClick={() => setIndustry(ind)}
+                  className={`py-2.5 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                    industry === ind
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                      : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
+                  }`}
+                >
+                  {ind}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-mono uppercase text-slate-500 mb-2">
+              3. Brand Lighting Accent
+            </label>
+            <div className="flex items-center gap-3">
+              {[
+                { id: 'blue', label: 'Electric Blue', dot: 'bg-blue-500' },
+                { id: 'emerald', label: 'Emerald Mint', dot: 'bg-emerald-500' },
+                { id: 'amber', label: 'Royal Gold', dot: 'bg-amber-500' },
+              ].map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setThemeColor(c.id as 'blue' | 'emerald' | 'amber')}
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer transition-all ${
+                    themeColor === c.id
+                      ? 'border-slate-900 bg-slate-100 text-slate-900'
+                      : 'border-slate-200 text-slate-500 hover:border-slate-300'
+                  }`}
+                >
+                  <span className={`w-3 h-3 rounded-full ${c.dot}`} />
+                  <span>{c.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Live Generated Mini Browser Preview */}
+        <div className="lg:col-span-7">
+          <div
+            className={`rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white border ${palette.ring} overflow-hidden transition-all duration-500`}
+          >
+            {/* Browser Top Chrome */}
+            <div className="px-4 py-3 bg-white/[0.04] border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-400/80" />
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+              </div>
+              <div className="px-3 py-1 rounded-lg bg-black/40 text-[11px] font-mono text-slate-300 truncate max-w-[220px]">
+                https://{(brandName || 'your-brand').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.vercel.app
+              </div>
+              <span className="text-[10px] font-mono text-emerald-400">LIVE PREVIEW</span>
+            </div>
+
+            {/* Generated Site Canvas */}
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="flex items-center justify-between">
+                <div className="font-bold text-base tracking-tight flex items-center gap-2">
+                  <span className={`w-6 h-6 rounded-lg bg-gradient-to-r ${palette.btn} flex items-center justify-center text-xs font-extrabold`}>
+                    {(brandName || 'B').charAt(0).toUpperCase()}
+                  </span>
+                  <span>{brandName || 'Your Brand Studio'}</span>
+                </div>
+                <span className={`text-[10px] font-mono px-2.5 py-1 rounded-full border ${palette.badge}`}>
+                  {industry} System
+                </span>
+              </div>
+
+              <div className="space-y-2.5 pt-2">
+                <h3 className="text-xl sm:text-2xl font-extrabold leading-snug text-white">
+                  {current.headline}
+                </h3>
+                <p className="text-xs text-slate-300">{current.stat}</p>
+              </div>
+
+              <div className="grid sm:grid-cols-2 gap-3 pt-2">
+                <div className="p-3.5 rounded-2xl bg-white/[0.06] border border-white/10">
+                  <div className="text-[10px] font-mono text-slate-400 uppercase">
+                    {current.calcLabel}
+                  </div>
+                  <div className="text-lg font-extrabold text-white mt-0.5">{current.calcValue}</div>
+                </div>
+                <Link
+                  to={`/contact?system=${encodeURIComponent(
+                    `${brandName} (${industry} - ${themeColor} theme)`
+                  )}`}
+                  onClick={() => onNotify(`Custom concept for "${brandName}" locked in!`)}
+                  className={`p-3.5 rounded-2xl bg-gradient-to-r ${palette.btn} text-white font-bold text-xs flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-lg`}
+                >
+                  <span>Build "{brandName || 'My Brand'}" Like This</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- 2. BEFORE VS. AFTER SPLIT-SCREEN SLIDER -------------------- */
+function BeforeAfterSlider() {
+  const [sliderPos, setSliderPos] = useState(58);
+
+  return (
+    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_20px_60px_rgba(15,23,42,0.06)] ring-1 ring-slate-900/5 space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">
+            <MoveHorizontal className="w-3.5 h-3.5" />
+            <span>Drag Slider To Compare</span>
+          </div>
+          <h2 className="text-2xl font-extrabold tracking-tight text-slate-900">
+            Ordinary Template Site vs. Durjoy Engineered System
+          </h2>
+        </div>
+        <span className="text-xs font-mono text-slate-500">Split: {sliderPos}% Engineered</span>
+      </div>
+
+      <div className="relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 select-none">
+        {/* AFTER LAYER (Full Background - High Tech) */}
+        <div className="absolute inset-0 bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-10 flex flex-col justify-between">
+          <div className="flex items-center justify-between">
+            <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-mono">
+              AFTER: DURJOY SYSTEM (60FPS)
+            </span>
+            <span className="text-xs font-mono text-cyan-300">Conversion Rate: 3.8x Higher</span>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4 my-auto">
+            <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
+              <div className="text-xs text-slate-300">Lead Response Speed</div>
+              <div className="text-2xl font-extrabold text-emerald-400 mt-1">&lt; 45 Sec</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
+              <div className="text-xs text-slate-300">Interactive Tools</div>
+              <div className="text-2xl font-extrabold text-cyan-300 mt-1">Live ROI Calc</div>
+            </div>
+            <div className="p-4 rounded-2xl bg-white/10 border border-white/10">
+              <div className="text-xs text-slate-300">Client Trust Score</div>
+              <div className="text-2xl font-extrabold text-white mt-1">99 / 100</div>
+            </div>
+          </div>
+          <div className="text-xs text-slate-400 font-mono">
+            ● Automated Gmail + CRM Webhook • Glassmorphic UI • Zero Bloat
+          </div>
+        </div>
+
+        {/* BEFORE LAYER (Clipped by sliderPos) */}
+        <div
+          className="absolute inset-0 bg-slate-200 text-slate-700 p-6 sm:p-10 flex flex-col justify-between border-r-2 border-blue-500"
+          style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-700 text-xs font-mono">
+              BEFORE: GENERIC TEMPLATE
+            </span>
+          </div>
+          <div className="space-y-2 my-auto max-w-md">
+            <div className="text-xl font-bold text-slate-800">
+              "Welcome to Our Website. Please Call Us."
+            </div>
+            <p className="text-xs text-slate-600">
+              • Static walls of text with zero interactive calculators
+              <br />• Clunky contact forms that sit unread for days
+              <br />• Looks identical to 10,000 cheap templates
+            </p>
+          </div>
+          <div className="text-xs text-rose-700 font-mono">
+            ✕ High Bounce Rate • Missed High-Ticket Leads
+          </div>
+        </div>
+
+        {/* Interactive Range Overlay */}
+        <input
+          type="range"
+          min={10}
+          max={90}
+          value={sliderPos}
+          onChange={(e) => setSliderPos(Number(e.target.value))}
+          aria-label="Compare Before and After"
+          className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize z-20"
+        />
+        <div
+          className="pointer-events-none absolute top-0 bottom-0 w-1 bg-blue-500 shadow-[0_0_20px_#3b82f6] z-10 flex items-center justify-center"
+          style={{ left: `${sliderPos}%` }}
+        >
+          <div className="w-9 h-9 rounded-full bg-blue-600 text-white shadow-lg flex items-center justify-center border-2 border-white">
+            <MoveHorizontal className="w-4 h-4" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- 3. LIVE AI LEAD CONCIERGE SIMULATOR -------------------- */
+function LiveAiConcierge({ onNotify }: { onNotify: (msg: string) => void }) {
+  const [step, setStep] = useState<number>(0);
+
+  const scenarios = [
+    {
+      role: 'Visitor Action',
+      msg: 'Visitor enters "$3,500 budget" in your website ROI calculator.',
+      actionLabel: 'Simulate AI Qualification →',
+    },
+    {
+      role: 'AI Lead Engine (0.3s)',
+      msg: 'System tags lead as [HIGH-INTENT FOUNDER], calculates 3.4x ROI, and formats summary.',
+      actionLabel: 'Dispatch Instant Alert →',
+    },
+    {
+      role: 'Founder Inbox & Alert (0.8s)',
+      msg: 'Delivered! Full lead profile + project scope lands in your inbox ready to close.',
+      actionLabel: 'Reset Demo ↺',
+    },
+  ];
+
+  const handleNext = () => {
+    if (step < 2) {
+      setStep(step + 1);
+      if (step === 1) onNotify('Simulated lead alert delivered to founder inbox!');
+    } else {
+      setStep(0);
+    }
+  };
+
+  return (
+    <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-8 border border-white/15 shadow-xl flex flex-col justify-between space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="inline-flex items-center gap-2 text-xs font-mono text-cyan-300">
+          <MessageSquare className="w-4 h-4" />
+          <span>INTERACTIVE AI LEAD CONCIERGE</span>
+        </div>
+        <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/10 text-slate-300">
+          Step {step + 1} / 3
+        </span>
+      </div>
+
+      <div className="space-y-3">
+        {scenarios.slice(0, step + 1).map((item, idx) => (
+          <div
+            key={idx}
+            className="p-4 rounded-2xl bg-white/[0.06] border border-white/10 space-y-1 transition-all"
+          >
+            <div className="text-[11px] font-mono text-emerald-400 uppercase">{item.role}</div>
+            <div className="text-sm text-slate-200">{item.msg}</div>
+          </div>
+        ))}
+      </div>
+
+      <button
+        onClick={handleNext}
+        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer shadow-lg shadow-blue-600/25"
+      >
+        <span>{scenarios[step].actionLabel}</span>
+      </button>
+    </div>
+  );
+}
+
+/* -------------------- LIVE INTERACTIVE ROI SANDBOX WIDGET -------------------- */
 function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
   const [monthlyVisitors, setMonthlyVisitors] = useState<number>(2500);
   const [avgClientValue, setAvgClientValue] = useState<number>(1200);
@@ -480,8 +907,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
   const extraMonthlyRevenue = Math.max(0, (upgradedLeads - currentLeads) * avgClientValue);
 
   return (
-    <div className="relative rounded-3xl bg-white/85 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_20px_60px_rgba(37,99,235,0.08)] ring-1 ring-slate-900/5 overflow-hidden">
-      {/* Subtle Ambient Corner Glow */}
+    <div className="relative rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_20px_60px_rgba(37,99,235,0.08)] ring-1 ring-slate-900/5 overflow-hidden">
       <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-blue-500/10 blur-3xl pointer-events-none" />
 
       <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
@@ -490,7 +916,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
             <Sliders className="w-3.5 h-3.5" />
             <span>Interactive Sandbox — Drag Sliders</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
             Conversion Lift & Revenue Simulator
           </h2>
         </div>
@@ -500,7 +926,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
       </div>
 
       <div className="relative grid md:grid-cols-12 gap-8 pt-7 items-center">
-        <div className="md:col-span-7 space-y-7">
+        <div className="md:col-span-7 space-y-6">
           <div className="p-4 rounded-2xl bg-slate-50/90 border border-slate-200/60">
             <div className="flex justify-between text-sm font-semibold mb-3">
               <span className="text-slate-600">Monthly Website Visitors</span>
@@ -547,7 +973,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
             <div className="text-xs text-slate-400 uppercase tracking-wider font-mono">
               Projected Monthly Pipeline Gain
             </div>
-            <div className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent mt-1.5">
+            <div className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-emerald-300 via-teal-200 to-cyan-300 bg-clip-text text-transparent mt-1.5">
               +${extraMonthlyRevenue.toLocaleString()}
               <span className="text-xs font-normal text-slate-400"> / mo</span>
             </div>
@@ -568,7 +994,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
   );
 }
 
-/* -------------------- 1. HOME PAGE -------------------- */
+/* -------------------- 1. HOME PAGE (FULL EXPANDED COMMAND CENTER) -------------------- */
 function HomePage({
   onOpenCommand,
   onQuickPreview,
@@ -579,6 +1005,7 @@ function HomePage({
   onNotify: (msg: string) => void;
 }) {
   const [pulseStep, setPulseStep] = useState<number>(0);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -589,7 +1016,7 @@ function HomePage({
 
   return (
     <div>
-      {/* Split Kinetic Hero Section */}
+      {/* 1. Split Kinetic Hero Section */}
       <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 px-6">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
@@ -655,7 +1082,6 @@ function HomePage({
           {/* Right Animated Live Lead Engine Simulation */}
           <div className="lg:col-span-5">
             <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-7 shadow-[0_25px_70px_rgba(15,23,42,0.35)] border border-white/15 relative overflow-hidden">
-              {/* Glowing Orb Inside Card */}
               <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
 
               <div className="relative flex items-center justify-between pb-4 border-b border-white/10">
@@ -735,19 +1161,19 @@ function HomePage({
         </div>
       </section>
 
-      {/* Live Interactive ROI Sandbox */}
+      {/* 2. INSTANT LIVE WEBSITE & BRAND GENERATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
-          <LiveRoiSandbox onNotify={onNotify} />
+          <InstantBrandGenerator onNotify={onNotify} />
         </div>
       </section>
 
-      {/* App-Style Quick Directory & Quick Preview Cards */}
+      {/* 3. FEATURED PRODUCTION SYSTEMS WITH SPOTLIGHT GLOW */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between mb-5">
             <div className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
-              Featured Production Systems — Click to Quick-Inspect
+              Featured Production Systems — Hover & Click to Quick-Inspect
             </div>
             <Link to="/systems" className="text-xs font-semibold text-blue-600 hover:underline">
               View All Systems →
@@ -755,10 +1181,10 @@ function HomePage({
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {PROJECTS.map((project) => (
-              <div
+              <SpotlightCard
                 key={project.id}
                 onClick={() => onQuickPreview(project)}
-                className={`group p-6 rounded-3xl bg-white/85 backdrop-blur-xl border border-slate-200/80 hover:border-blue-500/60 shadow-sm ${project.glow} hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between cursor-pointer`}
+                className={`group p-6 rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 hover:border-blue-500/60 shadow-sm ${project.glow} hover:-translate-y-1.5 flex flex-col justify-between cursor-pointer`}
               >
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -781,13 +1207,125 @@ function HomePage({
                   <span>Open Glass Slide-Over Preview</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 5. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
+      {/* 4. BEFORE VS AFTER SPLIT-SCREEN SLIDER */}
+      <section className="px-6 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <BeforeAfterSlider />
+        </div>
+      </section>
+
+      {/* 5. LIVE INTERACTIVE ROI SANDBOX */}
+      <section className="px-6 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <LiveRoiSandbox onNotify={onNotify} />
+        </div>
+      </section>
+
+      {/* 6. BENTO TELEMETRY GRID + LIVE AI CONCIERGE SIMULATOR */}
+      <section className="px-6 pb-16">
+        <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-6 items-stretch">
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
+            <SpotlightCard className="p-6 rounded-3xl bg-white/90 border border-slate-200/80 shadow-xs space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <Gauge className="w-5 h-5" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900">99 / 100</div>
+              <div className="text-sm font-bold text-slate-800">Edge Speed Architecture</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Deployed globally on Vercel Edge CDN with instant SPA transitions and zero page reloads.
+              </p>
+            </SpotlightCard>
+
+            <SpotlightCard className="p-6 rounded-3xl bg-white/90 border border-slate-200/80 shadow-xs space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <TrendingUp className="w-5 h-5" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900">3.4x Lift</div>
+              <div className="text-sm font-bold text-slate-800">Interactive Lead Capture</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Visitors who use an on-page calculator convert at significantly higher rates than static forms.
+              </p>
+            </SpotlightCard>
+
+            <SpotlightCard className="p-6 rounded-3xl bg-white/90 border border-slate-200/80 shadow-xs space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <Lock className="w-5 h-5" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900">Zero Bloat</div>
+              <div className="text-sm font-bold text-slate-800">Direct API Payload Routing</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Structured inquiries route straight to your inbox without fragile WordPress plugins.
+              </p>
+            </SpotlightCard>
+
+            <SpotlightCard className="p-6 rounded-3xl bg-white/90 border border-slate-200/80 shadow-xs space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <Sparkle className="w-5 h-5" />
+              </div>
+              <div className="text-2xl font-extrabold text-slate-900">App-Grade</div>
+              <div className="text-sm font-bold text-slate-800">Mobile & Desktop Ergonomics</div>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Built with bottom mobile navigation bars, Ctrl+K command search, and slide-over drawers.
+              </p>
+            </SpotlightCard>
+          </div>
+
+          <div className="lg:col-span-5">
+            <LiveAiConcierge onNotify={onNotify} />
+          </div>
+        </div>
+      </section>
+
+      {/* 7. INTERACTIVE FAQ ACCORDION */}
+      <section className="px-6 pb-16">
+        <div className="max-w-4xl mx-auto rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-9 shadow-xs space-y-6">
+          <div>
+            <div className="text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-1">
+              Founder Clarity • FAQ
+            </div>
+            <h2 className="text-2xl font-extrabold text-slate-900">
+              Common Questions Before We Build
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={idx}
+                  className="rounded-2xl border border-slate-200/80 bg-slate-50/70 overflow-hidden"
+                >
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm text-slate-900 cursor-pointer hover:text-blue-600 transition-colors"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform ${
+                        isOpen ? 'rotate-180 text-blue-600' : 'text-slate-400'
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-200/60 pt-3">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 8. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
       <section className="px-6 pb-20">
         <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 border border-white/15 shadow-[0_25px_70px_rgba(15,23,42,0.3)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
           <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
@@ -1152,7 +1690,6 @@ function ResourcesPage({ onNotify }: { onNotify: (msg: string) => void }) {
           ))}
         </div>
 
-        {/* Interactive Scope Configurator */}
         <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-10 shadow-[0_20px_60px_rgba(37,99,235,0.08)]">
           <div className="max-w-2xl mb-8">
             <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
@@ -1345,7 +1882,7 @@ function ContactPage({ onNotify }: { onNotify: (msg: string) => void }) {
     email: '',
     businessType: 'B2B / AI Agency',
     details: prefillSystem
-      ? `Interested in a system similar to ${prefillSystem}. `
+      ? `Interested in building: ${prefillSystem}. `
       : prefillScope
       ? `Selected Scope: ${prefillScope}. `
       : '',
@@ -1534,12 +2071,11 @@ export default function App() {
       <div className="min-h-screen bg-[#F5F7FB] text-slate-900 selection:bg-blue-600 selection:text-white font-sans antialiased pb-16 md:pb-0 relative overflow-x-hidden">
         {/* Ambient Aurora Mesh Lighting Background */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden">
-          <div className="absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-blue-400/20 blur-[120px] animate-pulse" />
+          <div className="absolute -top-40 -left-32 w-[520px] h-[520px] rounded-full bg-blue-400/25 blur-[120px] animate-pulse" />
           <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-indigo-400/20 blur-[120px]" />
-          <div className="absolute bottom-0 left-1/4 w-[500px] h-[420px] rounded-full bg-cyan-300/20 blur-[120px]" />
-          {/* Crisp Subtle Dot Matrix */}
+          <div className="absolute bottom-0 left-1/4 w-[500px] h-[420px] rounded-full bg-cyan-300/25 blur-[120px]" />
           <div
-            className="absolute inset-0 opacity-[0.4]"
+            className="absolute inset-0 opacity-[0.42]"
             style={{
               backgroundImage: 'radial-gradient(#CBD5E1 1px, transparent 1px)',
               backgroundSize: '28px 28px',
@@ -1549,7 +2085,7 @@ export default function App() {
 
         {/* Floating Frosted Glass Header */}
         <header className="sticky top-0 z-40 pt-3 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto px-5 h-16 rounded-2xl backdrop-blur-xl bg-white/80 border border-white/80 shadow-[0_8px_30px_rgba(15,23,42,0.06)] flex items-center justify-between">
+          <div className="max-w-6xl mx-auto px-5 h-16 rounded-2xl backdrop-blur-xl bg-white/85 border border-white/80 shadow-[0_8px_30px_rgba(15,23,42,0.07)] flex items-center justify-between">
             <Link to="/" className="flex items-center gap-2.5 font-bold tracking-tight text-lg">
               <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white flex items-center justify-center text-sm font-extrabold shadow-sm">
                 D
@@ -1584,7 +2120,6 @@ export default function App() {
             </nav>
 
             <div className="flex items-center gap-2.5">
-              {/* Command Palette Trigger */}
               <button
                 onClick={() => setCmdOpen(true)}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 hover:bg-blue-50 border border-slate-200/80 text-xs text-slate-600 hover:text-blue-600 transition-all cursor-pointer"
@@ -1597,7 +2132,6 @@ export default function App() {
                 </kbd>
               </button>
 
-              {/* Live IST Time Badge */}
               {istTime && (
                 <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-mono">
                   <Clock className="w-3 h-3" />
