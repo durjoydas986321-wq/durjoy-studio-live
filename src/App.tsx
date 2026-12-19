@@ -50,6 +50,8 @@ import {
   Lock,
   TrendingUp,
   Sparkle,
+  Orbit,
+  Compass,
 } from 'lucide-react';
 
 interface Project {
@@ -91,7 +93,7 @@ const PROJECTS: Project[] = [
     metrics: 'Interactive ROI Estimator • Live Lead Capture',
     link: 'https://vanguard-ai-b2b-agen-ifi7.bolt.host',
     accent: 'from-blue-500/25 via-cyan-400/20 to-indigo-500/25 border-cyan-400/40',
-    glow: 'hover:shadow-[0_24px_60px_rgba(6,182,212,0.25)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(6,182,212,0.28)]',
     icon: <Bot className="w-5 h-5 text-cyan-300" />,
   },
   {
@@ -115,7 +117,7 @@ const PROJECTS: Project[] = [
     metrics: 'Live Yield Calculator • High-Net-Worth UX',
     link: 'https://aurelia-estates-webs-ei6m.bolt.host',
     accent: 'from-amber-500/25 via-orange-400/20 to-yellow-500/25 border-amber-400/40',
-    glow: 'hover:shadow-[0_24px_60px_rgba(245,158,11,0.25)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(245,158,11,0.28)]',
     icon: <Building2 className="w-5 h-5 text-amber-300" />,
   },
   {
@@ -139,7 +141,7 @@ const PROJECTS: Project[] = [
     metrics: 'Conversion-First Booking • Mobile Optimized',
     link: 'https://luxury-dental-clinic-imax.bolt.host',
     accent: 'from-emerald-500/25 via-teal-400/20 to-cyan-500/25 border-emerald-400/40',
-    glow: 'hover:shadow-[0_24px_60px_rgba(16,185,129,0.25)]',
+    glow: 'hover:shadow-[0_24px_60px_rgba(16,185,129,0.28)]',
     icon: <Stethoscope className="w-5 h-5 text-emerald-300" />,
   },
 ];
@@ -154,6 +156,49 @@ const ADDONS = [
   { id: 'calc', name: 'Custom Interactive ROI / Pricing Calculator', price: 450 },
   { id: 'crm', name: 'Instant Email & Webhook Lead Routing', price: 300 },
   { id: 'motion', name: 'Kinetic Micro-Animations & 3D Polish', price: 400 },
+];
+
+const CLIENT_SOLUTIONS = [
+  {
+    id: 'more-leads',
+    goal: 'I need 3x more qualified leads from my traffic',
+    systemName: 'AI Lead Capture + Interactive ROI Engine',
+    summary:
+      'Replaces passive contact forms with a live savings/yield calculator that qualifies visitor budget automatically and routes hot leads to your inbox in under 45 seconds.',
+    timeline: '7–10 Days',
+    deliverableTag: 'Vanguard AI Architecture',
+    projectRef: 'vanguard',
+  },
+  {
+    id: 'clinic-bookings',
+    goal: 'I want patients/clients booking appointments 24/7',
+    systemName: '60-Second Luxury Consultation Funnel',
+    summary:
+      'High-trust mobile-first showcase with treatment selectors, before/after proof sections, and frictionless instant consultation scheduling.',
+    timeline: '5–7 Days',
+    deliverableTag: 'Manhattan Smile Architecture',
+    projectRef: 'manhattan',
+  },
+  {
+    id: 'high-ticket',
+    goal: 'I sell high-ticket property or consulting & need authority',
+    systemName: 'Interactive Yield & Investor Portal',
+    summary:
+      'Editorial dark-and-light luxury interface with embedded mortgage/yield simulators and private viewing request routing.',
+    timeline: '10–14 Days',
+    deliverableTag: 'Aurelia Estates Architecture',
+    projectRef: 'aurelia',
+  },
+  {
+    id: 'custom-webapp',
+    goal: 'I want an app-like website with 3D polish & Ctrl+K search',
+    systemName: 'Full Multi-Page React Command Suite',
+    summary:
+      'Custom multi-route React & TypeScript platform with 3D orbital visuals, spotlight search, slide-over drawers, and zero bloated plugins.',
+    timeline: '14–18 Days',
+    deliverableTag: 'Durjoy Flagship Suite',
+    projectRef: 'vanguard',
+  },
 ];
 
 const RESOURCE_BLUEPRINTS = [
@@ -210,7 +255,154 @@ function ScrollToTop() {
   return null;
 }
 
-/* -------------------- 4. SPOTLIGHT MOUSE-TRACKING CARD WRAPPER -------------------- */
+/* -------------------- 3D INTERACTIVE ORBITAL CORE (HERO 3D ANIMATION) -------------------- */
+function Orbital3DEngine() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [tilt, setTilt] = useState({ x: 8, y: -12 });
+  const [pulseStep, setPulseStep] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setPulseStep((prev) => (prev + 1) % 4);
+    }, 1600);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width - 0.5;
+    const normY = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ x: -normY * 22, y: normX * 26 });
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => setTilt({ x: 8, y: -12 })}
+      style={{ perspective: '1200px' }}
+      className="relative select-none"
+    >
+      {/* Inline Keyframes for True 3D Orbital Rotation */}
+      <style>{`
+        @keyframes spin3dSlow {
+          0% { transform: rotateX(68deg) rotateY(12deg) rotateZ(0deg); }
+          100% { transform: rotateX(68deg) rotateY(12deg) rotateZ(360deg); }
+        }
+        @keyframes spin3dReverse {
+          0% { transform: rotateX(72deg) rotateY(-24deg) rotateZ(360deg); }
+          100% { transform: rotateX(72deg) rotateY(-24deg) rotateZ(0deg); }
+        }
+        @keyframes floatCore {
+          0%, 100% { transform: translateY(0px) scale(1); }
+          50% { transform: translateY(-8px) scale(1.04); }
+        }
+      `}</style>
+
+      <div
+        style={{
+          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+          transformStyle: 'preserve-3d',
+          transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="rounded-3xl bg-gradient-to-br from-[#0B0E17] via-[#111827] to-[#090D16] text-white p-6 sm:p-7 shadow-[0_30px_80px_rgba(15,23,42,0.45)] border border-white/15 relative overflow-hidden"
+      >
+        {/* Ambient 3D Neon Core Glow */}
+        <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-cyan-500/20 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-20 -left-20 w-56 h-56 rounded-full bg-indigo-600/25 blur-3xl pointer-events-none" />
+
+        {/* Top Bar */}
+        <div className="relative flex items-center justify-between pb-4 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <Orbit className="w-4 h-4 text-cyan-400 animate-spin" style={{ animationDuration: '8s' }} />
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
+              3D Neural Lead Core • Move Cursor
+            </span>
+          </div>
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+            3D ACTIVE • 60FPS
+          </span>
+        </div>
+
+        {/* True 3D Rotating Gyroscope Visual */}
+        <div
+          className="relative h-52 my-4 flex items-center justify-center"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+          {/* Outer Rotating 3D Ring */}
+          <div
+            style={{ animation: 'spin3dSlow 11s linear infinite' }}
+            className="absolute w-48 h-48 rounded-full border-2 border-cyan-400/50 shadow-[0_0_30px_rgba(34,211,238,0.25)]"
+          >
+            <span className="absolute -top-1.5 left-1/2 w-3 h-3 rounded-full bg-cyan-300 shadow-[0_0_12px_#67e8f9]" />
+          </div>
+
+          {/* Inner Reverse Rotating 3D Ring */}
+          <div
+            style={{ animation: 'spin3dReverse 7s linear infinite' }}
+            className="absolute w-36 h-36 rounded-full border border-indigo-400/60 border-dashed"
+          >
+            <span className="absolute -bottom-1.5 left-1/2 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />
+          </div>
+
+          {/* Levitating 3D Core Sphere */}
+          <div
+            style={{ animation: 'floatCore 3.5s ease-in-out infinite' }}
+            className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 via-indigo-600 to-cyan-500 p-[1px] shadow-[0_0_45px_rgba(59,130,246,0.65)]"
+          >
+            <div className="w-full h-full rounded-2xl bg-[#0B0F1A]/90 backdrop-blur-md flex flex-col items-center justify-center">
+              <Cpu className="w-6 h-6 text-cyan-300" />
+              <span className="text-[9px] font-mono text-cyan-200 mt-1">AI CORE</span>
+            </div>
+          </div>
+
+          {/* Floating 3D Telemetry Badges */}
+          <div className="absolute top-2 left-2 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-cyan-300">
+            ROI Engine: ON
+          </div>
+          <div className="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-mono text-emerald-300">
+            Latency: 0.24s
+          </div>
+        </div>
+
+        {/* Live Telemetry Pipeline Steps */}
+        <div className="relative space-y-2.5">
+          {[
+            { label: '01. 3D Interactive Hook', badge: 'Bounce -42%' },
+            { label: '02. Live ROI & Yield Calc', badge: '3.4x Leads' },
+            { label: '03. Automated Web3Forms Dispatch', badge: '240ms' },
+            { label: '04. Founder Inbox Ready-to-Close', badge: '100% Sync' },
+          ].map((node, idx) => {
+            const active = pulseStep === idx;
+            return (
+              <div
+                key={idx}
+                className={`px-3.5 py-2.5 rounded-xl border transition-all duration-500 flex items-center justify-between text-xs ${
+                  active
+                    ? 'bg-gradient-to-r from-blue-600/35 to-cyan-600/20 border-cyan-400/70 scale-[1.02]'
+                    : 'bg-white/[0.04] border-white/10 opacity-60'
+                }`}
+              >
+                <span className="font-semibold flex items-center gap-2">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      active ? 'bg-cyan-300 animate-ping' : 'bg-slate-600'
+                    }`}
+                  />
+                  {node.label}
+                </span>
+                <span className="font-mono text-[11px] text-cyan-300">{node.badge}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- SPOTLIGHT MOUSE-TRACKING CARD WRAPPER -------------------- */
 function SpotlightCard({
   children,
   className = '',
@@ -298,7 +490,7 @@ function CommandPalette({
   const commands = [
     {
       group: 'Navigation',
-      label: 'Go to Studio Command Center',
+      label: 'Go to 3D Studio Command Center',
       hint: '/',
       icon: <HomeIcon className="w-4 h-4 text-blue-600" />,
       action: () => navigate('/'),
@@ -538,7 +730,81 @@ function ProjectQuickDrawer({
   );
 }
 
-/* -------------------- 1. INSTANT LIVE WEBSITE & BRAND GENERATOR -------------------- */
+/* -------------------- INSTANT CLIENT DEMAND MATCHER ("JO MAANGE WO MILE") -------------------- */
+function ClientDemandNavigator({ onQuickPreview }: { onQuickPreview: (p: Project) => void }) {
+  const [selectedId, setSelectedId] = useState(CLIENT_SOLUTIONS[0].id);
+  const current = CLIENT_SOLUTIONS.find((s) => s.id === selectedId) || CLIENT_SOLUTIONS[0];
+  const linkedProject = PROJECTS.find((p) => p.id === current.projectRef) || PROJECTS[0];
+
+  return (
+    <div className="rounded-3xl bg-white/90 backdrop-blur-xl border border-white/80 p-6 sm:p-9 shadow-[0_24px_70px_rgba(15,23,42,0.07)] ring-1 ring-slate-900/5">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200/70">
+        <div>
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-xs font-mono uppercase tracking-wider text-blue-600 font-semibold mb-2">
+            <Compass className="w-3.5 h-3.5" />
+            <span>Interactive Solution Matcher — Select Your Goal</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+            Tell Us What You Need — Get The Exact Blueprint
+          </h2>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-12 gap-7 pt-7 items-center">
+        <div className="lg:col-span-6 space-y-2.5">
+          {CLIENT_SOLUTIONS.map((item) => {
+            const active = item.id === selectedId;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setSelectedId(item.id)}
+                className={`w-full p-4 rounded-2xl border text-left transition-all flex items-center justify-between cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white border-transparent shadow-lg shadow-blue-600/25 scale-[1.01]'
+                    : 'bg-slate-50/90 border-slate-200/80 text-slate-800 hover:border-blue-400'
+                }`}
+              >
+                <span className="text-sm font-bold">{item.goal}</span>
+                <ChevronRight
+                  className={`w-4 h-4 shrink-0 ${active ? 'text-white' : 'text-slate-400'}`}
+                />
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="lg:col-span-6 rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-7 border border-white/15 shadow-xl space-y-5">
+          <div className="flex items-center justify-between">
+            <span className="px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/30 text-cyan-300 text-[11px] font-mono">
+              {current.deliverableTag}
+            </span>
+            <span className="text-xs font-mono text-emerald-400">Build: {current.timeline}</span>
+          </div>
+          <h3 className="text-xl sm:text-2xl font-extrabold text-white">{current.systemName}</h3>
+          <p className="text-sm text-slate-300 leading-relaxed">{current.summary}</p>
+          <div className="grid sm:grid-cols-2 gap-3 pt-2">
+            <button
+              onClick={() => onQuickPreview(linkedProject)}
+              className="py-3 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Inspect Live Demo</span>
+            </button>
+            <Link
+              to={`/contact?system=${encodeURIComponent(current.systemName)}`}
+              className="py-3 px-4 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-lg shadow-blue-600/25"
+            >
+              <span>Deploy This System</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* -------------------- INSTANT LIVE WEBSITE & BRAND GENERATOR -------------------- */
 function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }) {
   const [brandName, setBrandName] = useState('Apex Dental & Aesthetics');
   const [industry, setIndustry] = useState<'Healthcare' | 'Real Estate' | 'AI & SaaS'>('Healthcare');
@@ -547,21 +813,18 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
   const industryPresets = {
     Healthcare: {
       headline: 'Pain-Free Smile Makeovers & Digital Implants',
-      cta: 'Book 60s Consultation',
       stat: '4.9★ Patient Rating • Instant WhatsApp Confirm',
       calcLabel: 'Smile Alignment Plan',
       calcValue: '$2,400 Est.',
     },
     'Real Estate': {
       headline: 'High-Yield Waterfront Residences & Villas',
-      cta: 'Calculate Rental Yield',
       stat: '8.4% Avg Net ROI • Private Investor Desk',
       calcLabel: 'Projected Annual Yield',
       calcValue: '$68,500 / yr',
     },
     'AI & SaaS': {
       headline: 'Automate 70% of Outbound & Client Onboarding',
-      cta: 'Run Free Ops Audit',
       stat: '140+ Hrs Saved/Mo • Sub-60s CRM Sync',
       calcLabel: 'Payroll Savings',
       calcValue: '$9,200 / mo',
@@ -607,7 +870,6 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
       </div>
 
       <div className="grid lg:grid-cols-12 gap-8 pt-7 items-center">
-        {/* Controls */}
         <div className="lg:col-span-5 space-y-5">
           <div>
             <label className="block text-xs font-mono uppercase text-slate-500 mb-2">
@@ -648,7 +910,7 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
             <label className="block text-xs font-mono uppercase text-slate-500 mb-2">
               3. Brand Lighting Accent
             </label>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               {[
                 { id: 'blue', label: 'Electric Blue', dot: 'bg-blue-500' },
                 { id: 'emerald', label: 'Emerald Mint', dot: 'bg-emerald-500' },
@@ -672,12 +934,10 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
           </div>
         </div>
 
-        {/* Live Generated Mini Browser Preview */}
         <div className="lg:col-span-7">
           <div
             className={`rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white border ${palette.ring} overflow-hidden transition-all duration-500`}
           >
-            {/* Browser Top Chrome */}
             <div className="px-4 py-3 bg-white/[0.04] border-b border-white/10 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
@@ -690,7 +950,6 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
               <span className="text-[10px] font-mono text-emerald-400">LIVE PREVIEW</span>
             </div>
 
-            {/* Generated Site Canvas */}
             <div className="p-6 sm:p-8 space-y-5">
               <div className="flex items-center justify-between">
                 <div className="font-bold text-base tracking-tight flex items-center gap-2">
@@ -737,7 +996,7 @@ function InstantBrandGenerator({ onNotify }: { onNotify: (msg: string) => void }
   );
 }
 
-/* -------------------- 2. BEFORE VS. AFTER SPLIT-SCREEN SLIDER -------------------- */
+/* -------------------- BEFORE VS. AFTER SPLIT-SCREEN SLIDER -------------------- */
 function BeforeAfterSlider() {
   const [sliderPos, setSliderPos] = useState(58);
 
@@ -757,11 +1016,10 @@ function BeforeAfterSlider() {
       </div>
 
       <div className="relative h-72 sm:h-80 rounded-2xl overflow-hidden border border-slate-200 select-none">
-        {/* AFTER LAYER (Full Background - High Tech) */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-10 flex flex-col justify-between">
           <div className="flex items-center justify-between">
             <span className="px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-mono">
-              AFTER: DURJOY SYSTEM (60FPS)
+              AFTER: DURJOY 3D SYSTEM (60FPS)
             </span>
             <span className="text-xs font-mono text-cyan-300">Conversion Rate: 3.8x Higher</span>
           </div>
@@ -780,11 +1038,10 @@ function BeforeAfterSlider() {
             </div>
           </div>
           <div className="text-xs text-slate-400 font-mono">
-            ● Automated Gmail + CRM Webhook • Glassmorphic UI • Zero Bloat
+            ● Automated Gmail + CRM Webhook • 3D Orbital UI • Zero Bloat
           </div>
         </div>
 
-        {/* BEFORE LAYER (Clipped by sliderPos) */}
         <div
           className="absolute inset-0 bg-slate-200 text-slate-700 p-6 sm:p-10 flex flex-col justify-between border-r-2 border-blue-500"
           style={{ clipPath: `inset(0 ${100 - sliderPos}% 0 0)` }}
@@ -809,7 +1066,6 @@ function BeforeAfterSlider() {
           </div>
         </div>
 
-        {/* Interactive Range Overlay */}
         <input
           type="range"
           min={10}
@@ -832,7 +1088,7 @@ function BeforeAfterSlider() {
   );
 }
 
-/* -------------------- 3. LIVE AI LEAD CONCIERGE SIMULATOR -------------------- */
+/* -------------------- LIVE AI LEAD CONCIERGE SIMULATOR -------------------- */
 function LiveAiConcierge({ onNotify }: { onNotify: (msg: string) => void }) {
   const [step, setStep] = useState<number>(0);
 
@@ -994,7 +1250,7 @@ function LiveRoiSandbox({ onNotify }: { onNotify: (msg: string) => void }) {
   );
 }
 
-/* -------------------- 1. HOME PAGE (FULL EXPANDED COMMAND CENTER) -------------------- */
+/* -------------------- 1. HOME PAGE (3D FLAGSHIP COMMAND CENTER) -------------------- */
 function HomePage({
   onOpenCommand,
   onQuickPreview,
@@ -1004,26 +1260,18 @@ function HomePage({
   onQuickPreview: (p: Project) => void;
   onNotify: (msg: string) => void;
 }) {
-  const [pulseStep, setPulseStep] = useState<number>(0);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setPulseStep((prev) => (prev + 1) % 4);
-    }, 1500);
-    return () => clearInterval(timer);
-  }, []);
 
   return (
     <div>
-      {/* 1. Split Kinetic Hero Section */}
+      {/* 1. Split Kinetic Hero Section With Live 3D Orbital Core */}
       <section className="relative pt-12 pb-16 md:pt-20 md:pb-24 px-6">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
           <div className="lg:col-span-7 space-y-6">
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-blue-200/70 shadow-xs text-xs font-semibold text-slate-800">
                 <Sparkles className="w-3.5 h-3.5 text-blue-600" />
-                <span>Conversion-Engineered Web & AI Lead Platforms</span>
+                <span>3D Conversion-Engineered Web & AI Platforms</span>
               </div>
 
               <button
@@ -1036,15 +1284,14 @@ function HomePage({
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-extrabold tracking-tight leading-[1.06] text-slate-900">
-              I Engineer High-Converting Websites &{' '}
+              I Engineer 3D Interactive Websites &{' '}
               <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-cyan-500 bg-clip-text text-transparent">
-                AI Lead Systems.
+                AI Lead Engines.
               </span>
             </h1>
 
             <p className="text-lg text-slate-600 max-w-xl leading-relaxed">
-              Turning static business websites into interactive revenue engines with custom ROI
-              calculators, glassmorphic app architecture, and sub-60-second automated lead routing.
+              Turning static business websites into hypnotic, high-converting web apps with 3D spatial UI, custom ROI calculators, and sub-60-second automated lead routing.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
@@ -1059,7 +1306,7 @@ function HomePage({
                 to="/resources"
                 className="px-7 py-4 rounded-2xl bg-white/85 backdrop-blur-md border border-slate-200 text-slate-900 font-semibold text-sm hover:border-blue-400 hover:bg-white transition-all shadow-xs"
               >
-                Resources & Estimator
+                Scope & Price Calculator
               </Link>
             </div>
 
@@ -1073,102 +1320,34 @@ function HomePage({
                 <div className="text-xs text-slate-500 font-medium">Automated Lead Routing</div>
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-emerald-600">60 FPS</div>
-                <div className="text-xs text-slate-500 font-medium">App-Grade Architecture</div>
+                <div className="text-2xl font-extrabold text-emerald-600">3D • 60FPS</div>
+                <div className="text-xs text-slate-500 font-medium">Spatial Web Architecture</div>
               </div>
             </div>
           </div>
 
-          {/* Right Animated Live Lead Engine Simulation */}
+          {/* Right Rotating 3D Holographic Core */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-6 sm:p-7 shadow-[0_25px_70px_rgba(15,23,42,0.35)] border border-white/15 relative overflow-hidden">
-              <div className="absolute -top-16 -right-16 w-48 h-48 rounded-full bg-blue-500/20 blur-3xl pointer-events-none" />
-
-              <div className="relative flex items-center justify-between pb-4 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4 text-emerald-400" />
-                  <span className="text-xs font-mono uppercase tracking-wider text-slate-300">
-                    Live Lead Engine Simulation
-                  </span>
-                </div>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
-                  ACTIVE • 60FPS
-                </span>
-              </div>
-
-              <div className="relative py-6 space-y-3.5">
-                {[
-                  {
-                    step: 0,
-                    label: '01. High-Intent Visitor Lands',
-                    sub: 'Interactive UI captures attention immediately',
-                    badge: 'Bounce Rate -42%',
-                  },
-                  {
-                    step: 1,
-                    label: '02. Custom ROI Calculator Engaged',
-                    sub: 'Prospect calculates real savings or yield',
-                    badge: '3.4x Engagement',
-                  },
-                  {
-                    step: 2,
-                    label: '03. Automated API Lead Payload',
-                    sub: 'Structured inquiry dispatched via Web3Forms',
-                    badge: '240ms Latency',
-                  },
-                  {
-                    step: 3,
-                    label: '04. Instant Founder Inbox Alert',
-                    sub: 'Pre-qualified lead ready for booked call',
-                    badge: 'Zero Missed Leads',
-                  },
-                ].map((node) => {
-                  const isActive = pulseStep === node.step;
-                  return (
-                    <div
-                      key={node.step}
-                      className={`p-3.5 rounded-2xl border transition-all duration-500 flex items-center justify-between ${
-                        isActive
-                          ? 'bg-gradient-to-r from-blue-600/30 to-indigo-600/20 border-blue-400/70 scale-[1.02] shadow-[0_8px_25px_rgba(59,130,246,0.25)]'
-                          : 'bg-white/[0.04] border-white/10 opacity-65'
-                      }`}
-                    >
-                      <div>
-                        <div className="text-sm font-semibold flex items-center gap-2">
-                          <span
-                            className={`w-2 h-2 rounded-full ${
-                              isActive ? 'bg-cyan-400 animate-ping' : 'bg-slate-600'
-                            }`}
-                          />
-                          {node.label}
-                        </div>
-                        <div className="text-xs text-slate-400 mt-0.5 pl-4">{node.sub}</div>
-                      </div>
-                      <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white/10 text-cyan-300 shrink-0">
-                        {node.badge}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="relative pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-400 font-mono">
-                <span>STATUS: STREAMING</span>
-                <span className="text-emerald-400">READY FOR DEPLOYMENT</span>
-              </div>
-            </div>
+            <Orbital3DEngine />
           </div>
         </div>
       </section>
 
-      {/* 2. INSTANT LIVE WEBSITE & BRAND GENERATOR */}
+      {/* 2. CLIENT DEMAND NAVIGATOR ("JO MAANGE WO MILE") */}
+      <section className="px-6 pb-16">
+        <div className="max-w-6xl mx-auto">
+          <ClientDemandNavigator onQuickPreview={onQuickPreview} />
+        </div>
+      </section>
+
+      {/* 3. INSTANT LIVE WEBSITE & BRAND GENERATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <InstantBrandGenerator onNotify={onNotify} />
         </div>
       </section>
 
-      {/* 3. FEATURED PRODUCTION SYSTEMS WITH SPOTLIGHT GLOW */}
+      {/* 4. FEATURED PRODUCTION SYSTEMS WITH SPOTLIGHT GLOW */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center justify-between mb-5">
@@ -1213,21 +1392,21 @@ function HomePage({
         </div>
       </section>
 
-      {/* 4. BEFORE VS AFTER SPLIT-SCREEN SLIDER */}
+      {/* 5. BEFORE VS AFTER SPLIT-SCREEN SLIDER */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <BeforeAfterSlider />
         </div>
       </section>
 
-      {/* 5. LIVE INTERACTIVE ROI SANDBOX */}
+      {/* 6. LIVE INTERACTIVE ROI SANDBOX */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto">
           <LiveRoiSandbox onNotify={onNotify} />
         </div>
       </section>
 
-      {/* 6. BENTO TELEMETRY GRID + LIVE AI CONCIERGE SIMULATOR */}
+      {/* 7. BENTO TELEMETRY GRID + LIVE AI CONCIERGE SIMULATOR */}
       <section className="px-6 pb-16">
         <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-6 items-stretch">
           <div className="lg:col-span-7 grid sm:grid-cols-2 gap-5">
@@ -1268,7 +1447,7 @@ function HomePage({
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
                 <Sparkle className="w-5 h-5" />
               </div>
-              <div className="text-2xl font-extrabold text-slate-900">App-Grade</div>
+              <div className="text-2xl font-extrabold text-slate-900">3D Spatial</div>
               <div className="text-sm font-bold text-slate-800">Mobile & Desktop Ergonomics</div>
               <p className="text-xs text-slate-600 leading-relaxed">
                 Built with bottom mobile navigation bars, Ctrl+K command search, and slide-over drawers.
@@ -1282,7 +1461,7 @@ function HomePage({
         </div>
       </section>
 
-      {/* 7. INTERACTIVE FAQ ACCORDION */}
+      {/* 8. INTERACTIVE FAQ ACCORDION */}
       <section className="px-6 pb-16">
         <div className="max-w-4xl mx-auto rounded-3xl bg-white/90 backdrop-blur-xl border border-slate-200/80 p-6 sm:p-9 shadow-xs space-y-6">
           <div>
@@ -1325,7 +1504,7 @@ function HomePage({
         </div>
       </section>
 
-      {/* 8. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
+      {/* 9. FOUNDER CREDIBILITY & ENGINEERING PROOF BAR */}
       <section className="px-6 pb-20">
         <div className="max-w-6xl mx-auto rounded-3xl bg-gradient-to-br from-[#0F1117] via-[#131826] to-[#0B1120] text-white p-8 sm:p-10 border border-white/15 shadow-[0_25px_70px_rgba(15,23,42,0.3)] flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative overflow-hidden">
           <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/20 blur-3xl pointer-events-none" />
@@ -1826,8 +2005,8 @@ function ArchitecturePage() {
             {
               icon: <Code2 className="w-5 h-5 text-indigo-600" />,
               step: '02',
-              title: 'Kinetic Frontend Build',
-              desc: 'Engineered in React & TypeScript with multi-page routing, crisp typography, and sub-second mobile load speeds.',
+              title: 'Kinetic 3D Frontend',
+              desc: 'Engineered in React & TypeScript with spatial 3D visuals, multi-page routing, and sub-second mobile load speeds.',
             },
             {
               icon: <Zap className="w-5 h-5 text-emerald-600" />,
